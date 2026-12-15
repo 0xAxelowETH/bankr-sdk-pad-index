@@ -8,9 +8,19 @@ For each launchpad it shows:
 
 - live status: open, paused, or gated by an operator signer, plus whether Bankr has verified it
 - its official name, website, socials and logo, as the operator published them on-chain
-- fee settings (steady fee and its allowed range, start fee, decay), start market cap, holder and auto-LP shares, creator vesting, metadata limit, quote tokens, vanity suffix, operator and signer
+- fee settings (steady fee and its allowed range, start fee, decay), holder, auto-LP and buyback shares, creator vesting, metadata limit, quote tokens, vanity suffix, operator and signer
+- the **fee split** per recipient (holders, creator, launchpad, Bankr, auto-LP, buyback) in %, as a coloured bar
+- the **start market cap its launches really use** (median of its launches), next to the setting's default and range
 - its history: registration, pause and unpause, signer, metadata, verification and operator changes
 - every token launched through it, with market cap and 24h volume
+
+Every token has its own **detail view** (click it in any list, or open `#<chain>-token-<address>`). It shows:
+
+- live price, market cap and 24h volume, read from the Bankr API when opened
+- the token's own start market cap, total supply, quote token, launch time and on-chain check
+- token, launcher, fee recipient and pool addresses, with copy buttons
+- the fee split of its launchpad
+- links to the coin on its launchpad's own site (where the site has a token page), on Bankr, DexScreener, GeckoTerminal and the chain explorer
 
 **Not affiliated with Bankr.** This is an independent project. It is not endorsed or operated by Bankr. "Bankr" is used only to name the SDK and contracts whose public data it reads. Launchpad names and logos belong to their operators. Nothing here is financial advice.
 
@@ -22,7 +32,7 @@ Terms follow the Bankr docs. A *launchpad* is an entry in the Bankr contracts wi
 |---|---|---|---|
 | Live | pad status (paused, signer, verified) and new launches with market data | on open, then every 30 s while the tab is visible | the visitor's browser, calling public RPCs and the Bankr API directly |
 | Snapshot | pads, metadata, logos, token logos, on-chain verification, history | every 30 min | GitHub Actions (`.github/workflows/update-data.yml`), published to the `data` branch |
-| Site | static page | on each push to `main` | Vercel |
+| Site | static page | after changes to `main` | Vercel (deployed with the Vercel CLI) |
 
 The site has no server and no database, and it stores nothing about visitors. The `data` branch always holds a single commit, force-pushed by `github-actions[bot]`, so the repository does not grow. If the live sources are unreachable, the page shows the snapshot. If GitHub is unreachable, it falls back to the copy bundled in `public/data/`.
 
@@ -43,12 +53,19 @@ Request budget: each visitor makes about one RPC batch per chain and one Bankr A
 | Token logos | each token's `metadataUri()` on-chain, else the API's `imageUrl`. Small `data:` images are kept inline, larger ones are saved under `tlogos/`. IPFS files load through ipfs.filebase.io, then gateway.pinata.cloud (ipfs.io and dweb.link no longer serve files directly) |
 | Market cap, 24h volume | the `market` field of the Bankr API |
 | Hidden by Bankr | the API's `hidden` flag. These tokens are listed for completeness but are off by default |
+| Fee split | `settings.payeesOf(uint64 id)` → `(address[] payees, uint256[] steadySharesWad, decay)` plus knobs 4, 5 and 6, split as in the Bankr docs [Fees](https://docs.bankr.bot/token-launching/launch-sdk/fees): Bankr's cut first (half to Bankr, half to holders), then the payees, then holders, auto-LP and buyback from the creator side, with the rest to the creator |
+| Start market cap | each launch's `TokenLaunched` `startTick` × the token's `totalSupply()`, priced in USD at today's quote price (Coinbase spot for ETH and BNB; USDC = $1). A pad shows the median of its launches. Only WETH and USDC quotes are priced. BNB Chain and Ethereum public RPCs no longer serve old logs, so most tokens there have no start tick and their pads show the setting's default |
+| Socials | links on the pad's website (X, Telegram, Discord, Farcaster, GitHub), placeholder handles skipped |
+| Token links | the launchpad's own token page route is read from its site's code (for example `basemint.trade/token/<address>`). Bankr: `bankr.bot/trade?out=<token>&chain=<base\|mainnet\|arbitrum\|bnb\|robinhood\|arc>` |
 
 Pad reads go through Multicall3 (`0xcA11bde05977b3631167028862bE2a173976CA11`).
 
-Knob numbers: 0 steady fee (pips, 10000 = 1%), 1 start fee (pips), 2 fee decay (seconds), 4 holders share (bps), 5 auto-LP share (bps), 7 creator vest (bps), 18 start market cap (USD), 19 metadata URI bytes.
+Knob numbers: 0 steady fee (pips, 10000 = 1%), 1 start fee (pips), 2 fee decay (seconds), 4 holders share (bps), 5 auto-LP share (bps), 6 buyback share (bps), 7 creator vest (bps), 18 start market cap (USD), 19 metadata URI bytes.
 
-**Dev buy rejected** is the only hand-kept field (`NO_DEV_BUY` in `scripts/collect.mjs`). It marks pads where a launch with a dev buy reverted with `NotAllowedByLaunchpad(1)`.
+Two things are kept by hand in `scripts/collect.mjs`:
+
+- `NO_DEV_BUY` marks pads where a launch with a dev buy reverted with `NotAllowedByLaunchpad(1)`.
+- `KNOWN` names pads that publish no metadata, with the evidence for each, shown on the site as *verified by hand* (for example Bankr's `/basemint/config` returns launchpad 11, or the site's own code sets its launchpad ID), *likely*, or *seen in launches*. It is used only when the pad's own metadata gives no name.
 
 ### Contracts
 
