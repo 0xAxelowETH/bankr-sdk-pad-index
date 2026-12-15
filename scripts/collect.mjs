@@ -495,8 +495,12 @@ for (const [key, c] of Object.entries(CHAINS)) {
       await pool(uris.slice(0, 1500), 8, async ([t, u]) => { const im = await tokenImage(u, t.token); if (im !== null) t.img = im; });
     }
     // Start ticks the log scan could not give (chains with slow or limited log RPCs): find the launch block from the
-    // launch time by binary search, then read the TokenLaunched event in a small range. At most 25 tokens a run.
-    const noTick = [...toks.values()].filter((t) => t.tick == null && t.time).slice(0, 25);
+    // launch time by binary search, then read the TokenLaunched event in a small range. At most 25 tokens a run, and each
+    // token at most once a day: public RPCs that pruned old logs fail every time, so retrying each run only wastes requests.
+    const tried = ((state.chains[key] ||= {}).tickTry ||= {}); const nowS = Math.floor(Date.now() / 1000);
+    for (const a of Object.keys(tried)) if (toks.get(a)?.tick != null || !toks.has(a)) delete tried[a];
+    const noTick = [...toks.values()].filter((t) => t.tick == null && t.time && nowS - (tried[lc(t.token)] || 0) > 86400).slice(0, 25);
+    for (const t of noTick) tried[lc(t.token)] = nowS;
     if (noTick.length) {
       const urls = c.logs.concat(c.rpc); const ts = new Map();
       const timeOf = async (b) => { if (!ts.has(b)) ts.set(b, Number(BigInt((await rpc(urls, "eth_getBlockByNumber", [hex(b), false])).timestamp))); return ts.get(b); };
