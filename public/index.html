@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--sky:#4fb3e8;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f1f8);--mut:light-dark(#33465c,#bccbd9);--line:light-dark(#dbe6ef,#1d3149);--edge:light-dark(#a9c0d4,#36557a);--card:light-dark(#f4f9fc,#102136);--acc:#ff7a1a;--ok:light-dark(#0b7a43,#4cd68f);--band:light-dark(#4fb3e8,#123a5c);--bandink:light-dark(#0b1d33,#eaf6ff);--gray:light-dark(#9db2c6,#3b5674);--warn:light-dark(#a33c00,#ff9a4d)}
+:root{color-scheme:light dark;--sky:#4fb3e8;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f1f8);--mut:light-dark(#33465c,#bccbd9);--line:light-dark(#dbe6ef,#1d3149);--edge:#000;--card:light-dark(#f4f9fc,#102136);--acc:#ff7a1a;--ok:light-dark(#0b7a43,#4cd68f);--band:light-dark(#4fb3e8,#123a5c);--bandink:light-dark(#0b1d33,#eaf6ff);--gray:light-dark(#9db2c6,#3b5674);--warn:light-dark(#a33c00,#ff9a4d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:120px;scroll-behavior:smooth}
@@ -21,7 +21,7 @@ h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.05;margin:0}
 a{color:inherit}
 pre,.scroll{overflow-x:auto}code,.addr{overflow-wrap:anywhere;font:13px/1.4 ui-monospace,Consolas,monospace}
 abbr[title]{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
-.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.wrap{max-width:1480px;margin:0 auto;padding:0 20px}
 header{background:var(--band);color:var(--bandink);padding:22px 0 22px}
 .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
 .brand{font:700 17px Outfit,sans-serif}.brand span{font:500 14px Inter,sans-serif;opacity:.85}
@@ -69,7 +69,7 @@ h2{font-size:28px;margin-bottom:6px}
 .key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:10px;align-items:center}
 .key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .linkbtn{background:none;border:0;color:var(--ink);font:600 14px Inter,sans-serif;text-decoration:underline;cursor:pointer;padding:0;min-height:44px}
-.latest{border:2px solid var(--edge);border-radius:12px;padding:16px 18px;background:var(--card)}
+.latest{border:3px solid var(--edge);border-radius:12px;padding:16px 18px;background:var(--card)}
 .latest ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .latest li{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
 .latest li.new{animation:flash 2s}
@@ -88,13 +88,16 @@ input[type=search]{width:250px}
 .chipbox label:has(input:checked){background:var(--card);border-color:var(--ink)}
 .chipbox input{width:16px;height:16px;margin:0}
 input:focus-visible,button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-details.help{border:2px solid var(--edge);border-radius:12px;background:var(--card);margin:0 0 16px}
+details.help{border:3px solid var(--edge);border-radius:12px;background:var(--card);margin:0 0 16px}
 details.help summary{cursor:pointer;padding:12px 16px;font-weight:600;min-height:44px}
 details.help dl{padding:0 16px 14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 22px}
 details.help dd{font-weight:400;font-size:14px;color:var(--mut)}
 details.help dt{font-size:14px;color:var(--ink);font-weight:600}
-.pads{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}
-.pad{content-visibility:auto;contain-intrinsic-size:auto 330px;border:2px solid var(--edge);border-radius:14px;padding:16px 18px;background:var(--card);display:flex;flex-direction:column;gap:10px;border-top:4px solid var(--sky)}
+.pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:1180px){.pads{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:880px){.pads{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.pads{grid-template-columns:minmax(0,1fr)}}
+.pad{content-visibility:auto;contain-intrinsic-size:auto 330px;border:3px solid var(--edge);border-radius:14px;padding:16px 18px;background:var(--card);display:flex;flex-direction:column;gap:10px;border-top:4px solid var(--sky)}
 .pad.paused{border-top-color:var(--acc)}.pad.signed{border-top-color:var(--gray)}
 .ph{display:flex;justify-content:space-between;gap:10px;align-items:start}
 .ph h3{font-size:21px}
@@ -122,7 +125,7 @@ dt{font-size:12px;color:var(--mut)}dd{margin:0;font-size:14px;font-weight:600;fo
 .splitkey{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mut)}
 .splitkey li{display:flex;align-items:center;gap:5px}.splitkey b{color:var(--ink);font-weight:600}
 .splitkey i{width:10px;height:10px;border-radius:3px;display:inline-block}
-.pad{position:relative;overflow:hidden;isolation:isolate}
+.pad{position:relative;overflow:hidden;overflow:clip;isolation:isolate}
 .padbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:.2;z-index:-1;pointer-events:none;transform:scale(1.15)}
 @media(prefers-color-scheme:dark){.padbg{opacity:.24}}
 .facts{list-style:none;margin:0;padding:0;font-size:13px;color:var(--mut);font-weight:500;display:grid;gap:2px}
@@ -134,6 +137,18 @@ dt{font-size:12px;color:var(--mut)}dd{margin:0;font-size:14px;font-weight:600;fo
 .soc:hover{border-color:var(--ink)}
 .sico{width:16px;height:16px;flex:none}
 .pf{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:auto;align-items:center}
+/* Compact cards: four to a row, same rhythm in every card, the long notes cut to three lines (the full text is in Details). */
+.pad{padding:14px 14px 12px;gap:9px;font-size:13px}
+.pad .ph h3{font-size:18px;line-height:1.15}
+.pad .plogo{width:40px;height:40px;border-radius:10px}
+.pad .note-pad{font-size:12px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pad .facts{font-size:12px;line-height:1.45}
+.pad dl{gap:6px 8px}.pad dt{font-size:11px;line-height:1.25}.pad dd{font-size:13px}
+.pad .links{gap:5px}.pad .soc{min-height:26px;padding:2px 8px 2px 6px;font-size:12px;gap:5px}.pad .sico{width:14px;height:14px}
+.pad .splitkey{font-size:11px;gap:2px 9px}.pad .splitkey i{width:8px;height:8px}.pad .splitbar{height:10px}
+.pad .split + .note,.pad .split .note{font-size:11px}
+.pad .tag{font-size:11px;padding:1px 6px}
+.pad .pf{font-size:12px;padding-top:8px;border-top:1px solid var(--line)}.pad .pf .btn{min-height:34px;font-size:13px;padding:0 12px}
 .btn{font:600 14px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:0 14px;min-height:44px;cursor:pointer}
 .cp{font:600 11px Inter,sans-serif;color:var(--mut);background:none;border:1px solid var(--line);border-radius:6px;padding:2px 6px;cursor:pointer;margin-left:4px;min-height:24px}
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -366,7 +381,7 @@ function splitBar(p, full) {
   const parts = SPLIT.map(([id, label, color]) => ({ id, label, color, pct: s.v[id] / s.f * 100, trade: s.v[id] / 1e4 })).filter((x) => x.pct >= 0.005);
   const tip = (x) => `${x.label}: ${x.pct.toFixed(2)}% of the fee = ${x.trade.toFixed(3)}% of each trade`;
   return `<div class="split"><div class="splitbar" role="img" aria-label="${esc(parts.map(tip).join("; "))}">${parts.map((x) => `<i style="width:${x.pct}%;background:${x.color}" title="${esc(tip(x))}"></i>`).join("")}</div>
-    <ul class="splitkey">${parts.map((x) => `<li title="${esc(tip(x))}"><i style="background:${x.color}"></i>${esc(x.label)} <b>${x.pct.toFixed(1).replace(/\.0$/, "")}%</b></li>`).join("")}</ul>
+    <ul class="splitkey">${parts.map((x) => `<li title="${esc(tip(x))}"><i style="background:${x.color}"></i>${esc(full ? x.label : x.label.replace(/ \(.*\)| & burn/, ""))} <b>${x.pct.toFixed(1).replace(/\.0$/, "")}%</b></li>`).join("")}</ul>
     ${full ? `<p class="note">Shares of each ${pct(s.f)} trading fee, after snipe protection has worn off. ${s.who.length ? "Launchpad payees: " + esc(s.who.join("; ")) + "." : "This pad has no payees, so it takes no cut."}${s.choice ? " Holders, auto-LP and buyback shown at the pad's defaults: each launch may pick its own within the pad's range." : ""} Read from <code>settings.payeesOf(${p.id})</code> and <code>knobOf(${p.id}, 4/5/6)</code>.</p>` : s.choice ? `<p class="note">At the pad's defaults; a launch may change holders, auto-LP and buyback.</p>` : ""}</div>`;
 }
 const HINT = { open: "Anyone can launch a token here right now.", paused: "The operator has stopped new launches for now.", signed: "Launches need the operator's approval, usually through their own app or website." };
@@ -584,7 +599,7 @@ function renderPads(pads, n) {
       </dl>
       ${splitBar(p)}
       <div class="tags">${tags}</div>
-      <div class="pf"><span>Operator <a class="addr" href="${esc(c.explorer)}/address/${esc(p.operator)}">${esc(short(p.operator))}</a></span><button class="btn" data-k="${esc(p.chain)}:${p.id}">Details, history, tokens</button></div>
+      <div class="pf"><span>Operator <a class="addr" href="${esc(c.explorer)}/address/${esc(p.operator)}">${esc(short(p.operator))}</a></span><button class="btn" data-k="${esc(p.chain)}:${p.id}" aria-label="Details, history and tokens of this pad">Details →</button></div>
     </article>`;
   }).join("") || `<p class="empty">No pads match these filters.</p>`);
 }
