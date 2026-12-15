@@ -139,9 +139,10 @@ dt{font-size:12px;color:var(--mut)}dd{margin:0;font-size:14px;font-weight:600;fo
 .pf{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:auto;align-items:center}
 /* Compact cards: four to a row, same rhythm in every card, the long notes cut to three lines (the full text is in Details). */
 .pad{padding:14px 14px 12px;gap:9px;font-size:13px}
-.pad .ph h3{font-size:22px;line-height:1.1;font-weight:800}
+.pad .ph h3{font-size:22px;line-height:1.15;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pad .ph{flex-wrap:nowrap}.pad .nol{display:flex;justify-content:space-between;align-items:center;gap:6px}.pad .nol .no{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.pad .nol .chip{font-size:11px;padding:2px 8px}.pad .pt{min-width:0;flex:1}.pad .pt > div{min-width:0;flex:1}.pad .chips{flex:none}
 .pad .ph .no{font-weight:700;color:var(--ink);font-size:15px}
-.pad .ph h3.unnamed{font:700 17px Inter,sans-serif;color:var(--ink)}
+.pad .ph h3.unnamed{font:700 17px Inter,sans-serif;color:var(--ink);white-space:nowrap}
 .pad .plogo{width:46px;height:46px;border-radius:11px}
 .pad .note-pad{font-size:12px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .pad .facts{font-size:12px;line-height:1.45}
@@ -596,7 +597,7 @@ function renderPads(pads, n) {
     ].join("");
     const changed = p.paused !== p.snap.paused || p.signer !== p.snap.signer;
     return `<article class="pad ${st}">${padBg(p)}
-      <div class="ph"><div class="pt">${plogo(p)}<div><span class="no">${esc(c.label)} · Pad #${p.id}</span>${name ? `<h3>${esc(name)}</h3>` : `<h3 class="unnamed">No name published</h3>`}</div></div><div class="chips"><span class="chip ${st}">${LABEL[st]}</span>${changed ? `<span class="chip paused">changed live</span>` : ""}</div></div>
+      <div class="ph"><div class="pt">${plogo(p)}<div><div class="nol"><span class="no" title="${esc(c.label)} · Pad #${p.id}">${esc(c.label.replace(/ Chain$/, ""))} · Pad #${p.id}</span><div class="chips"><span class="chip ${st}" title="${esc(LABEL[st])}">${st === "signed" ? "Signed" : LABEL[st]}</span>${changed ? `<span class="chip paused" title="Changed live since the snapshot">live</span>` : ""}</div></div>${name ? `<h3>${esc(name)}</h3>` : `<h3 class="unnamed">No name published</h3>`}</div></div></div>
       ${p.meta?.website || Object.keys(p.meta?.social || {}).length ? `<div class="links">${p.meta?.website ? `${siteLink(p)}` : ""}${socials(p, true)}</div>` : `<div class="links"><span class="tag">No website</span></div>`}
       <dl>
         <div><dt><abbr title="Trading fee on every buy and sell once the launch fee has worn off">Steady fee</abbr></dt><dd>${pct(k.steady?.[2])}</dd></div>
@@ -620,7 +621,17 @@ function renderPads(pads, n) {
       <div class="pf"><span>Operator <a class="addr" href="${esc(c.explorer)}/address/${esc(p.operator)}">${esc(short(p.operator))}</a></span><button class="btn" data-k="${esc(p.chain)}:${p.id}" aria-label="Details, history and tokens of this pad">Details →</button></div>
     </article>`;
   }).join("") || `<p class="empty">No pads match these filters.</p>`);
+  fitNames();
 }
+// A pad name stays on one line: a long one gets a smaller font (down to 12 px) instead of wrapping.
+function fitNames() {
+  const hs = [...document.querySelectorAll(".pad .ph h3, .pad .nol .no")];
+  for (const h of hs) h.style.fontSize = "";
+  const m = hs.map((h) => [h, h.clientWidth, h.scrollWidth, parseFloat(getComputedStyle(h).fontSize)]);
+  for (const [h, cw, sw, fs] of m) if (cw && sw > cw) h.style.fontSize = Math.max(h.tagName === "H3" ? 13 : 11, Math.floor(fs * cw / sw * 10) / 10) + "px";
+}
+addEventListener("resize", () => { clearTimeout(fitNames.t); fitNames.t = setTimeout(fitNames, 150); });
+document.fonts?.ready.then(() => fitNames());
 
 function tokRow(t, showPad = true) {
   const c = C(t.chain); const p = padOf(t.chain, t.pad) || { id: t.pad, chain: t.chain };
