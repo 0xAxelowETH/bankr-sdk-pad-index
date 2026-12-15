@@ -152,6 +152,9 @@ dt{font-size:12px;color:var(--mut)}dd{margin:0;font-size:14px;font-weight:600;fo
 .pad .tag{font-size:11px;padding:1px 6px}
 .pad .pf{font-size:12px;padding-top:8px;border-top:1px solid var(--line)}
 .pad .links{min-height:28px}
+.pad .pnote{margin-top:auto;display:grid;gap:4px;padding:8px 10px;border-radius:9px;background:color-mix(in srgb,var(--bg) 70%,transparent);border:1px solid var(--line)}
+.pad .pnote-l{font:700 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.pad .pnote + .pf{margin-top:0}
 .soc.ic{width:28px;height:28px;min-height:28px;padding:0;justify-content:center;border-radius:50%}.soc.ic .sico{width:14px;height:14px}
 .pad dl{padding-top:9px;border-top:1px solid var(--line)}
 .pad dt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pad dd{white-space:nowrap}
@@ -594,14 +597,7 @@ function renderPads(pads, n) {
     const changed = p.paused !== p.snap.paused || p.signer !== p.snap.signer;
     return `<article class="pad ${st}">${padBg(p)}
       <div class="ph"><div class="pt">${plogo(p)}<div><span class="no">${esc(c.label)} · Pad #${p.id}</span>${name ? `<h3>${esc(name)}</h3>` : `<h3 class="unnamed">No name published</h3>`}</div></div><div class="chips"><span class="chip ${st}">${LABEL[st]}</span>${changed ? `<span class="chip paused">changed live</span>` : ""}</div></div>
-      ${p.id === 0 ? `<p class="note-pad">Bankr's own pad (id 0), used for launches made through Bankr itself.</p>` : ""}
-      ${knownNote(p, "note-pad")}
       ${p.meta?.website || Object.keys(p.meta?.social || {}).length ? `<div class="links">${p.meta?.website ? `${siteLink(p)}` : ""}${socials(p, true)}</div>` : `<div class="links"><span class="tag">No website</span></div>`}
-      <ul class="facts">
-        <li>${HINT[st]}</li>
-        <li>${LAST[p.chain + ":" + p.id] ? "Last launch " + esc(ago(LAST[p.chain + ":" + p.id])) : "No launches yet"}${regTime(p.chain, p.id) ? " · registered " + esc(ago(regTime(p.chain, p.id))) : ""}</li>
-        ${!name && p.id !== 0 ? "<li>The operator has not published a name, logo or website on-chain.</li>" : ""}
-      </ul>
       <dl>
         <div><dt><abbr title="Trading fee on every buy and sell once the launch fee has worn off">Steady fee</abbr></dt><dd>${pct(k.steady?.[2])}</dd></div>
         <div><dt><abbr title="Lowest and highest steady fee this pad allows">Fee range</abbr></dt><dd>${!k.steady ? "–" : k.steady[0] === k.steady[1] ? "fixed " + pct(k.steady[0]) : pct(k.steady[0]) + "–" + pct(k.steady[1])}</dd></div>
@@ -612,6 +608,15 @@ function renderPads(pads, n) {
       </dl>
       ${splitBar(p)}
       <div class="tags">${tags}</div>
+      <div class="pnote"><span class="pnote-l">Note</span>
+        <ul class="facts">
+          <li>${HINT[st]}</li>
+          <li>${LAST[p.chain + ":" + p.id] ? "Last launch " + esc(ago(LAST[p.chain + ":" + p.id])) : "No launches yet"}${regTime(p.chain, p.id) ? " · registered " + esc(ago(regTime(p.chain, p.id))) : ""}</li>
+          ${!name && p.id !== 0 ? "<li>The operator has not published a name, logo or website on-chain.</li>" : ""}
+        </ul>
+        ${p.id === 0 ? `<p class="note-pad">Bankr's own pad (id 0), used for launches made through Bankr itself.</p>` : ""}
+        ${knownNote(p, "note-pad")}
+      </div>
       <div class="pf"><span>Operator <a class="addr" href="${esc(c.explorer)}/address/${esc(p.operator)}">${esc(short(p.operator))}</a></span><button class="btn" data-k="${esc(p.chain)}:${p.id}" aria-label="Details, history and tokens of this pad">Details →</button></div>
     </article>`;
   }).join("") || `<p class="empty">No pads match these filters.</p>`);
