@@ -156,6 +156,18 @@ dt{font-size:12px;color:var(--mut)}dd{margin:0;font-size:14px;font-weight:600;fo
 .pad .pnote{margin-top:auto;display:grid;gap:4px;padding:8px 10px;border-radius:9px;background:color-mix(in srgb,var(--bg) 70%,transparent);border:1px solid var(--line)}
 .pad .pnote-l{font:700 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
 .pad .pnote + .pf{margin-top:0}
+/* Readability over the logo background: full-strength ink, heavier weights, a soft halo in the card colour behind text, and tags on a solid chip. */
+.pad .ph .no,.pad .ph h3,.pad dl,.pad .splitkey,.pad .pf > span{text-shadow:0 0 3px var(--card),0 0 6px var(--card),0 0 1px var(--card)}
+.pad dt{opacity:1;color:var(--ink);font-weight:600}
+.pad dd{font-weight:700}
+.pad dd .sub{color:var(--ink);font-weight:600;opacity:.8}
+.pad .splitkey{color:var(--ink);font-weight:600}.pad .splitkey b{font-weight:700}
+.pad .tag{color:var(--ink);font-weight:600;background:color-mix(in srgb,var(--bg) 88%,transparent);border-color:color-mix(in srgb,var(--ink) 22%,transparent)}
+.pad .tag.warn{color:var(--warn);border-color:var(--acc)}.pad .tag.good{color:var(--ok);border-color:var(--ok)}
+.pad .facts,.pad .note-pad{color:var(--ink)}
+.pad .pnote{background:color-mix(in srgb,var(--bg) 90%,transparent)}
+.pad .pf{color:var(--ink);font-weight:600}
+.pad .soc{background:color-mix(in srgb,var(--bg) 92%,transparent);color:var(--ink);font-weight:600}
 .soc.ic{width:28px;height:28px;min-height:28px;padding:0;justify-content:center;border-radius:50%}.soc.ic .sico{width:14px;height:14px}
 .pad dl{padding-top:9px;border-top:1px solid var(--line)}
 .pad dt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pad dd{white-space:nowrap}
