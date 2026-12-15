@@ -479,7 +479,7 @@ function renderPads(pads, n) {
     return `<article class="pad ${st}">
       <div class="ph"><div class="pt">${plogo(p)}<div><span class="no">${esc(c.label)} · Pad #${p.id}</span>${name ? `<h3>${esc(name)}</h3>` : `<h3 class="unnamed">No name published</h3>`}</div></div><div class="chips"><span class="chip ${st}">${LABEL[st]}</span>${changed ? `<span class="chip paused">changed live</span>` : ""}</div></div>
       ${p.id === 0 ? `<p class="note-pad">Bankr's own pad (id 0), used for launches made through Bankr itself.</p>` : ""}
-      ${p.meta?.website || Object.keys(p.meta?.social || {}).length ? `<div class="links">${p.meta?.website ? `<a href="${esc(safeUrl(p.meta.website))}">${esc(host(p.meta.website))}</a>` : ""}${socials(p)}</div>` : ""}
+      ${p.meta?.website || Object.keys(p.meta?.social || {}).length ? `<div class="links">${p.meta?.website ? `<a href="${esc(safeUrl(p.meta.website))}">${esc(host(p.meta.website))}</a>` : ""}${socials(p)}</div>` : `<div class="links"><span class="tag">No website</span></div>`}
       <dl>
         <div><dt><abbr title="Trading fee on every buy and sell once the launch fee has worn off">Steady fee</abbr></dt><dd>${pct(k.steady?.[2])}</dd></div>
         <div><dt><abbr title="Lowest and highest steady fee this pad allows">Fee range</abbr></dt><dd>${k.steady ? pct(k.steady[0]) + "–" + pct(k.steady[1]) : "–"}</dd></div>
@@ -539,7 +539,7 @@ function openPad(key, push = true) {
   $("dlgChain").innerHTML = `${clogo(ck, "s")}${esc(c.label)} · Pad #${p.id} · ${LABEL[s]}${p.verified ? " · Verified by Bankr" : ""}`;
   $("dlgTitle").textContent = realName(p) || `Pad #${p.id}`;
   $("dlgBody").innerHTML = `
-    <div class="pt">${plogo(p)}<div class="links">${p.meta?.website ? `<a href="${esc(safeUrl(p.meta.website))}">${esc(host(p.meta.website))}</a>` : '<span class="note">No website in the pad metadata</span>'}${socials(p)}</div></div>
+    <div class="pt">${plogo(p)}<div class="links">${p.meta?.website ? `<a href="${esc(safeUrl(p.meta.website))}">${esc(host(p.meta.website))}</a>` : '<span class="tag">No website</span> <span class="note">The operator published no website for this pad.</span>'}${socials(p)}</div></div>
     ${p.id === 0 ? `<p class="note">Bankr's own pad (id 0), used for launches made through Bankr itself.</p>` : ""}
     ${p.meta?.description ? `<p>${esc(p.meta.description)}</p>` : ""}
     <dl>
