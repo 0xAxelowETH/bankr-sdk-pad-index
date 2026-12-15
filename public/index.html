@@ -9,7 +9,7 @@
 <meta property="og:description" content="Independent index of Bankr Launch SDK launchpads: live status, settings, history and every token, on every chain.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234fb3e8'/%3E%3Cpath d='M9 22V10h7a4 4 0 0 1 0 8h-7' fill='none' stroke='%2310223a' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--sky:#4fb3e8;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f1f8);--mut:light-dark(#33465c,#bccbd9);--line:light-dark(#dbe6ef,#1d3149);--edge:#000;--card:light-dark(#f4f9fc,#102136);--acc:#ff7a1a;--ok:light-dark(#0b7a43,#4cd68f);--band:light-dark(#4fb3e8,#123a5c);--bandink:light-dark(#0b1d33,#eaf6ff);--gray:light-dark(#9db2c6,#3b5674);--warn:light-dark(#a33c00,#ff9a4d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -139,7 +139,9 @@ dt{font-size:12px;color:var(--mut)}dd{margin:0;font-size:14px;font-weight:600;fo
 .pf{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:auto;align-items:center}
 /* Compact cards: four to a row, same rhythm in every card, the long notes cut to three lines (the full text is in Details). */
 .pad{padding:14px 14px 12px;gap:9px;font-size:13px}
-.pad .ph h3{font-size:18px;line-height:1.15}
+.pad .ph h3{font-size:18px;line-height:1.15;font-weight:800}
+.pad .ph .no{font-weight:700;color:var(--ink);font-size:13px}
+.pad .ph h3.unnamed{font:700 15px Inter,sans-serif;color:var(--ink)}
 .pad .plogo{width:40px;height:40px;border-radius:10px}
 .pad .note-pad{font-size:12px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .pad .facts{font-size:12px;line-height:1.45}
@@ -148,7 +150,17 @@ dt{font-size:12px;color:var(--mut)}dd{margin:0;font-size:14px;font-weight:600;fo
 .pad .splitkey{font-size:11px;gap:2px 9px}.pad .splitkey i{width:8px;height:8px}.pad .splitbar{height:10px}
 .pad .split + .note,.pad .split .note{font-size:11px}
 .pad .tag{font-size:11px;padding:1px 6px}
-.pad .pf{font-size:12px;padding-top:8px;border-top:1px solid var(--line)}.pad .pf .btn{min-height:34px;font-size:13px;padding:0 12px}
+.pad .pf{font-size:12px;padding-top:8px;border-top:1px solid var(--line)}
+.pad .links{min-height:28px}
+.soc.ic{width:28px;height:28px;min-height:28px;padding:0;justify-content:center;border-radius:50%}.soc.ic .sico{width:14px;height:14px}
+.pad dl{padding-top:9px;border-top:1px solid var(--line)}
+.pad dt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pad dd{white-space:nowrap}
+.pad dd .sub{font-size:11px;font-weight:500;color:var(--mut)}
+.pad .splitkey{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px}
+.pad .splitkey li{white-space:nowrap;overflow:hidden}
+.pad .split{gap:5px}
+.pad .tags{gap:4px}
+.pad .padbg{-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 30%,transparent 75%);mask-image:linear-gradient(to bottom,#000 0%,#000 30%,transparent 75%)}.pad .pf .btn{min-height:34px;font-size:13px;padding:0 12px}
 .btn{font:600 14px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:0 14px;min-height:44px;cursor:pointer}
 .cp{font:600 11px Inter,sans-serif;color:var(--mut);background:none;border:1px solid var(--line);border-radius:6px;padding:2px 6px;cursor:pointer;margin-left:4px;min-height:24px}
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -379,10 +391,10 @@ function feeSplit(p) {
 function splitBar(p, full) {
   const s = feeSplit(p); if (!s) return "";
   const parts = SPLIT.map(([id, label, color]) => ({ id, label, color, pct: s.v[id] / s.f * 100, trade: s.v[id] / 1e4 })).filter((x) => x.pct >= 0.005);
-  const tip = (x) => `${x.label}: ${x.pct.toFixed(2)}% of the fee = ${x.trade.toFixed(3)}% of each trade`;
+  const tip = (x) => `${x.label}: ${x.pct.toFixed(2)}% of the fee = ${x.trade.toFixed(3)}% of each trade${s.choice && ["holders", "autoLp", "buyback", "creator"].includes(x.id) ? " (at the pad's defaults; each launch may pick its own)" : ""}`;
   return `<div class="split"><div class="splitbar" role="img" aria-label="${esc(parts.map(tip).join("; "))}">${parts.map((x) => `<i style="width:${x.pct}%;background:${x.color}" title="${esc(tip(x))}"></i>`).join("")}</div>
     <ul class="splitkey">${parts.map((x) => `<li title="${esc(tip(x))}"><i style="background:${x.color}"></i>${esc(full ? x.label : x.label.replace(/ \(.*\)| & burn/, ""))} <b>${x.pct.toFixed(1).replace(/\.0$/, "")}%</b></li>`).join("")}</ul>
-    ${full ? `<p class="note">Shares of each ${pct(s.f)} trading fee, after snipe protection has worn off. ${s.who.length ? "Launchpad payees: " + esc(s.who.join("; ")) + "." : "This pad has no payees, so it takes no cut."}${s.choice ? " Holders, auto-LP and buyback shown at the pad's defaults: each launch may pick its own within the pad's range." : ""} Read from <code>settings.payeesOf(${p.id})</code> and <code>knobOf(${p.id}, 4/5/6)</code>.</p>` : s.choice ? `<p class="note">At the pad's defaults; a launch may change holders, auto-LP and buyback.</p>` : ""}</div>`;
+    ${full ? `<p class="note">Shares of each ${pct(s.f)} trading fee, after snipe protection has worn off. ${s.who.length ? "Launchpad payees: " + esc(s.who.join("; ")) + "." : "This pad has no payees, so it takes no cut."}${s.choice ? " Holders, auto-LP and buyback shown at the pad's defaults: each launch may pick its own within the pad's range." : ""} Read from <code>settings.payeesOf(${p.id})</code> and <code>knobOf(${p.id}, 4/5/6)</code>.</p>` : ""}</div>`;
 }
 const HINT = { open: "Anyone can launch a token here right now.", paused: "The operator has stopped new launches for now.", signed: "Launches need the operator's approval, usually through their own app or website." };
 // A pad whose metadata is an app page on bankr.bot carries Bankr's page title; name it after the app.
@@ -534,12 +546,13 @@ const ICON = {
 };
 const svgIcon = (name) => { const i = ICON[name]; return i ? `<svg class="sico" viewBox="0 0 24 24" aria-hidden="true"><path fill="${i[0]}" d="${i[1]}"/></svg>` : ""; };
 const siteLink = (p) => `<a class="soc" href="${esc(safeUrl(p.meta.website))}" rel="noopener" title="Website">${svgIcon("Website")}${esc(host(p.meta.website))}</a>`;
-function socials(p) {
+function socials(p, compact) {
   const seen = new Set();
   return Object.entries(p.meta?.social || {}).map(([k, v]) => {
     const label = SOCIAL[k.toLowerCase()] || k[0].toUpperCase() + k.slice(1); if (seen.has(label)) return ""; seen.add(label);
     const handle = (String(v).match(/(?:x|twitter)\.com\/([A-Za-z0-9_]+)|t\.me\/([A-Za-z0-9_+]+)|farcaster\.xyz\/([A-Za-z0-9_.-]+)|warpcast\.com\/([A-Za-z0-9_.-]+)/i) || []).slice(1).find(Boolean);
-    return `<a class="soc" href="${esc(safeUrl(v))}" rel="noopener" title="${esc(label)}">${svgIcon(label)}${handle ? "@" + esc(handle) : esc(label)}</a>`;
+    const text = handle ? "@" + handle : label;
+    return compact ? `<a class="soc ic" href="${esc(safeUrl(v))}" rel="noopener" title="${esc(label + ": " + text)}" aria-label="${esc(label + " " + text)}">${svgIcon(label)}</a>` : `<a class="soc" href="${esc(safeUrl(v))}" rel="noopener" title="${esc(label)}">${svgIcon(label)}${esc(text)}</a>`;
   }).join("");
 }
 // Pads with no on-chain metadata, identified by hand from public sources (see Sources): verified, likely, or only seen in launches.
@@ -574,8 +587,8 @@ function renderPads(pads, n) {
     const st = status(p), k = p.knobs || {}, c = C(p.chain), name = realName(p);
     const tags = [
       p.weth ? qtag(c.quoteLabel) : "", p.usdc ? qtag("USDC") : "",
-      p.vanity ? `<span class="tag" title="Every token launched here gets an address ending in …${esc(p.vanity)}">address ends …${esc(p.vanity)}</span>` : "",
-      p.noDevBuy ? `<span class="tag warn" title="A launch that includes a creator buy reverts on this pad">no dev buy</span>` : `<span class="tag" title="Not known to reject a creator buy in the launch transaction">dev buy ok</span>`,
+      p.vanity ? `<span class="tag" title="Every token launched here gets an address ending in …${esc(p.vanity)}">vanity …${esc(p.vanity)}</span>` : "",
+      p.noDevBuy ? `<span class="tag warn" title="A launch that includes a creator buy reverts on this pad">no dev buy</span>` : "", // "dev buy ok" is the normal case: shown in Details only
       p.verified ? `<span class="tag good">verified by Bankr</span>` : "",
     ].join("");
     const changed = p.paused !== p.snap.paused || p.signer !== p.snap.signer;
@@ -583,7 +596,7 @@ function renderPads(pads, n) {
       <div class="ph"><div class="pt">${plogo(p)}<div><span class="no">${esc(c.label)} · Pad #${p.id}</span>${name ? `<h3>${esc(name)}</h3>` : `<h3 class="unnamed">No name published</h3>`}</div></div><div class="chips"><span class="chip ${st}">${LABEL[st]}</span>${changed ? `<span class="chip paused">changed live</span>` : ""}</div></div>
       ${p.id === 0 ? `<p class="note-pad">Bankr's own pad (id 0), used for launches made through Bankr itself.</p>` : ""}
       ${knownNote(p, "note-pad")}
-      ${p.meta?.website || Object.keys(p.meta?.social || {}).length ? `<div class="links">${p.meta?.website ? `${siteLink(p)}` : ""}${socials(p)}</div>` : `<div class="links"><span class="tag">No website</span></div>`}
+      ${p.meta?.website || Object.keys(p.meta?.social || {}).length ? `<div class="links">${p.meta?.website ? `${siteLink(p)}` : ""}${socials(p, true)}</div>` : `<div class="links"><span class="tag">No website</span></div>`}
       <ul class="facts">
         <li>${HINT[st]}</li>
         <li>${LAST[p.chain + ":" + p.id] ? "Last launch " + esc(ago(LAST[p.chain + ":" + p.id])) : "No launches yet"}${regTime(p.chain, p.id) ? " · registered " + esc(ago(regTime(p.chain, p.id))) : ""}</li>
@@ -592,7 +605,7 @@ function renderPads(pads, n) {
       <dl>
         <div><dt><abbr title="Trading fee on every buy and sell once the launch fee has worn off">Steady fee</abbr></dt><dd>${pct(k.steady?.[2])}</dd></div>
         <div><dt><abbr title="Lowest and highest steady fee this pad allows">Fee range</abbr></dt><dd>${!k.steady ? "–" : k.steady[0] === k.steady[1] ? "fixed " + pct(k.steady[0]) : pct(k.steady[0]) + "–" + pct(k.steady[1])}</dd></div>
-        <div><dt><abbr title="Higher fee at launch against snipers, falling to the steady fee over this many seconds">Start fee / decay</abbr></dt><dd>${pct(k.start?.[2])} / ${k.decay?.[2] ?? "–"}s</dd></div>
+        <div><dt><abbr title="Higher fee at launch against snipers, falling to the steady fee over this many seconds">Start fee</abbr></dt><dd>${pct(k.start?.[2])} <small class="sub">→ ${k.decay?.[2] ?? "–"}s</small></dd></div>
         <div><dt><abbr title="${p.startSeen ? `Median start of ${p.startSeen.n} launches here, from their on-chain start price at today's quote price. Pad setting: default ${usd(k.mcap?.[2])}, allowed ${k.mcap ? usd(k.mcap[0]) + "–" + usd(k.mcap[1]) : "–"}` : "No launches with a known start price yet: this is the pad's default setting"}">Start mcap</abbr></dt><dd>${p.startSeen ? "≈" + usd(p.startSeen.median) : usd(k.mcap?.[2]) + " <span class=\"note\">default</span>"}</dd></div>
         <div><dt><abbr title="Largest share of supply a creator can lock for themselves">Max vest</abbr></dt><dd>${bps(k.vest?.[1])}</dd></div>
         <div><dt>Tokens</dt><dd>${nf.format(n(p))}</dd></div>
