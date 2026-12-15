@@ -76,13 +76,34 @@ const CHAINS = {
 };
 // Pads known (from failed launches) to reject a dev buy: NotAllowedByLaunchpad(1). The only hand-kept field.
 const NO_DEV_BUY = { base: [10, 15, 23], robinhood: [8] };
-const META_VERSION = 4; // bump to re-read every pad's metadata after a parsing change
-const KNOBS = { 0: "steady", 1: "start", 2: "decay", 4: "holders", 5: "autoLp", 7: "vest", 18: "mcap", 19: "metaBytes" };
+// Kept by hand: pads that publish no metadata on-chain, but whose site is proven by a public source (shown with that source).
+const KNOWN = {
+  base: {
+    11: { level: "verified", name: "Basemint", website: "https://basemint.trade", social: { x: "https://x.com/basemintlaunch" }, source: "api.bankr.bot/basemint/config returns launchpadId 11 on Base, and the coins listed on basemint.trade are pad #11 launches" },
+    20: { level: "verified", name: "BINGO", website: "https://www.bingopad.lol", source: "bingopad.lol's app code sets chainId 8453, launchpadId 20" },
+    14: { level: "verified", name: "crwn.fun", website: "https://crwn.fun", source: "the pad's own metadata URI is ipfs://pelican-v1-staging; pelican.fun redirects to crwn.fun, which lists pelican.fun as its former name and launches with USDC on Bankr, like this USDC-only pad" },
+    13: { level: "verified", name: "haj", website: "https://www.haj.trading", source: "this pad needs the operator's signer for every launch, and its launch's metadata is served from haj.trading/launch/…" },
+    10: { level: "likely", name: "AgentReel (SWARM)", source: "descriptions of tokens launched here say they were launched on the AgentReel launchpad (SWARM); no website found" },
+    2: { level: "seen", seen: ["offsets.fun"], source: "3 of the 14 launches have metadata from offsets.fun; this pad is open, so other apps can use it too" },
+    9: { level: "verified", name: "OK, PUMP", website: "https://bankr.bot/u/0x502d4e2e83936c4b755913562ac466951f65680a/apps/ok-pump", logo: "https://pbs.twimg.com/media/HYkYcq6W8AEfQ76.jpg", source: "the OK, PUMP app's public source on Bankr (api.bankr.bot/public/apps/…/ok-pump) says \"Launchpad OK, PUMP (Launchpad ID: 9)\"; an autonomous meme launchpad for OK Computer robot vaults" },
+    5: { level: "likely", name: "Proof of Dev", website: "https://www.proofofdev.xyz", source: "the pad's operator launched its own POD and PODT tokens here, and other launches here have metadata from proofofdev.xyz" },
+    6: { level: "verified", name: "Dinn", website: "https://dinnlabs.com", source: "the pad's operator itself launched tokens here with metadata served by dinnlabs.com" },
+    15: { level: "seen", seen: [], note: "Looks like a test pad: the operator's own launches here are named Mock Launch, Mock Meta and Pause Probe, described as probes on a test launchpad.", source: "metadata of the operator's own launches on this pad" },
+    21: { level: "seen", seen: [], note: "Looks like a test pad: the operator's only launches here use the metadata ipfs://wishlist-test-coin.", source: "the operator's own launches on this pad" },
+    7: { level: "seen", seen: ["bunnyos.ai"], note: "BunnyOS (bunnyos.ai) launched 3 test tokens here (TESTBOY, TESTDONO, BGRL) from its server wallet 0x3c0a…d10c, but the pad's operator is a different wallet, so it is not BunnyOS's own pad.", source: "token metadata served by bunnyos.ai/api/launch/metadata and the Bankr API's launcher field" },
+  },
+  robinhood: {
+    8: { level: "likely", name: "AgentReel (SWARM)", source: "same operator and payee as Base pad #10, whose launches say they were launched on the AgentReel launchpad" },
+    1: { level: "seen", seen: ["offsets.fun"], source: "same operator and payee as Base pad #2, where some launches come from offsets.fun" },
+  },
+};
+const META_VERSION = 6; // bump to re-read every pad's metadata after a parsing change
+const KNOBS = { 0: "steady", 1: "start", 2: "decay", 4: "holders", 5: "autoLp", 6: "buyback", 7: "vest", 18: "mcap", 19: "metaBytes" };
 
 // Selectors and topics (keccak of the signatures, precomputed).
 const SEL = {
   launchpadCount: "0xcbcab787", getLaunchpad: "0x06d07125", metadataUriOf: "0x88553fcb", settings: "0xe06174e4",
-  knobOf: "0x49501eaa", isQuoteAllowed: "0xe61bacc8", name: "0x06fdde03", symbol: "0x95d89b41",
+  knobOf: "0x49501eaa", payeesOf: "0x4c5db748", isQuoteAllowed: "0xe61bacc8", name: "0x06fdde03", symbol: "0x95d89b41",
   metadataUri: "0x77a4d559", launcherOf: "0xb376ff36", aggregate3: "0x82ad56cb",
 };
 const TOPIC = {
@@ -222,6 +243,21 @@ async function siteIcon(site) {
     return absUrl(tag(/<link[^>]+rel=["'](?:apple-touch-icon|icon|shortcut icon)["'][^>]+href=["']([^"']+)/i) || tag(/<link[^>]+href=["']([^"']+)["'][^>]+rel=["'](?:apple-touch-icon|icon|shortcut icon)["']/i) || tag(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)/i) || "/favicon.ico", r.url || site);
   } catch { return null; }
 }
+// Official social accounts linked from a pad's website: the first profile link of each kind (share and intent links skipped).
+async function siteSocials(site) {
+  const out = {};
+  try {
+    const r = await fetchAny(site, 10000); if (!r) return out;
+    const html = (await r.text()).slice(0, 600000);
+    const pick = (name, re, fmt) => { if (out[name]) return; for (const m of html.matchAll(re)) { const h = m[1]; if (/^(intent|share|home|i|search|hashtag|login|signup|explore|settings|privacy|tos|bankrbot|base|coinbase|uniswap|yourcoin|yourtoken|yourhandle|yourname|username|example|handle|project)$/i.test(h)) continue; out[name] = fmt(h); return; } };
+    pick("x", /https?:\/\/(?:www\.)?(?:x|twitter)\.com\/(?!intent|share|home\b)([A-Za-z0-9_]{1,15})(?=["'\/?#\s<])/gi, (h) => "https://x.com/" + h);
+    pick("telegram", /https?:\/\/(?:t\.me|telegram\.me)\/([A-Za-z0-9_+]{3,40})(?=["'\/?#\s<])/gi, (h) => "https://t.me/" + h);
+    pick("discord", /https?:\/\/(?:discord\.gg|discord\.com\/invite)\/([A-Za-z0-9-]{2,40})(?=["'\/?#\s<])/gi, (h) => "https://discord.gg/" + h);
+    pick("farcaster", /https?:\/\/(?:warpcast\.com|farcaster\.xyz)\/(?!~)([A-Za-z0-9_.-]{2,40})(?=["'\/?#\s<])/gi, (h) => "https://farcaster.xyz/" + h);
+    pick("github", /https?:\/\/github\.com\/([A-Za-z0-9-]{2,40})(?=["'\/?#\s<])/gi, (h) => "https://github.com/" + h);
+  } catch {}
+  return out;
+}
 const EXT = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/svg+xml": "svg", "image/gif": "gif", "image/x-icon": "ico", "image/vnd.microsoft.icon": "ico" };
 async function saveLogo(image, name) {
   if (!image) return null;
@@ -271,7 +307,7 @@ const readJson = (f, d) => { try { return JSON.parse(readFileSync(join(OUT, f), 
 const state = readJson("state.json", { chains: {} });
 const prevPads = readJson("pads.json", null);
 const prevHistory = readJson("history.json", { events: {} });
-const FIELDS = ["token", "launcher", "pad", "time", "name", "symbol", "hidden", "mc", "vol", "img", "onchain", "src", "quote"];
+const FIELDS = ["token", "launcher", "pad", "time", "name", "symbol", "hidden", "mc", "vol", "img", "onchain", "src", "quote", "tick", "supply"];
 const loadTokens = (key) => { const f = readJson(`tokens-${key}.json`, null); return f ? f.tokens.map((a) => Object.fromEntries(f.fields.map((k, i) => [k, a[i]]))) : []; };
 
 async function apiLaunches(chain) {
@@ -305,11 +341,26 @@ async function scanLogs(c, from, head, maxChunks) {
   return { logs: got.slice(0, okUpto + 1).flat(), to: okUpto >= 0 ? ranges[okUpto][1] : from - 1, ok: failAt === Infinity && ranges[ranges.length - 1][1] >= head };
 }
 
+// settings.payeesOf(id) -> (address[] payees, uint256[] steadySharesWad, (bool,uint16,uint256[]) decay): each payee's share (1e18 = 100%) of the fee left after Bankr's cut.
+function decodePayees(hexData) {
+  try {
+    const w = words(hexData); if (w.length < 4) return [];
+    const base = Number(BigInt("0x" + w[0])) / 32; const at = (rel) => base + Number(BigInt("0x" + w[base + rel])) / 32;
+    const pa = at(0), sh = at(1); const n = Number(BigInt("0x" + w[pa]));
+    return Array.from({ length: n }, (_, i) => ({ address: addrW(w[pa + 1 + i]), share: Number(BigInt("0x" + w[sh + 1 + i]) * 1000000n / 10n ** 18n) / 1e6 }));
+  } catch { return []; }
+}
+const int24 = (w) => { let x = BigInt("0x" + w); if (x >= 2n ** 255n) x -= 2n ** 256n; return Number(x); };
+// Quote prices in USD (Coinbase public spot price), used only to show start market caps in dollars.
+const PRICES = {};
+for (const sym of ["ETH", "BNB"]) { try { PRICES[sym] = Number((await (await get(`https://api.coinbase.com/v2/prices/${sym}-USD/spot`, 10000)).json()).data.amount) || null; } catch {} }
+PRICES.USDC = 1;
+
 // ── run ──
-const out = { generated: new Date().toISOString(), registry: REGISTRY, multicall: MULTICALL, api: API, chains: [] };
+const out = { generated: new Date().toISOString(), registry: REGISTRY, multicall: MULTICALL, api: API, prices: PRICES, chains: [] };
 const history = { generated: out.generated, events: prevHistory.events || {} };
 for (const [key, c] of Object.entries(CHAINS)) {
-  const ch = { key, label: c.label, id: c.id, native: c.native, quoteLabel: c.quoteLabel, explorer: c.explorer, dex: c.dex, factory: c.factory, rpc: c.rpc[0], logRpc: c.logs[0], api: c.api, pads: [] };
+  const ch = { key, label: c.label, id: c.id, native: c.native, quoteLabel: c.quoteLabel, weth: c.weth, usdc: c.usdc || null, explorer: c.explorer, dex: c.dex, factory: c.factory, rpc: c.rpc[0], logRpc: c.logs[0], api: c.api, pads: [] };
   const st = (state.chains[key] ||= {});
   const prevCh = prevPads?.chains.find((x) => x.key === key);
   try {
@@ -331,9 +382,10 @@ for (const [key, c] of Object.entries(CHAINS)) {
         calls.push({ to: REGISTRY, data: SEL.getLaunchpad + w32(id) }, { to: REGISTRY, data: SEL.metadataUriOf + w32(id) });
         for (const k of Object.keys(KNOBS)) calls.push({ to: ch.settings, data: SEL.knobOf + w32(id) + w32(Number(k)) });
         calls.push({ to: ch.settings, data: SEL.isQuoteAllowed + w32(id) + w32(c.weth) }, { to: ch.settings, data: SEL.isQuoteAllowed + w32(id) + w32(c.usdc || "0x0") });
+        calls.push({ to: ch.settings, data: SEL.payeesOf + w32(id) });
       }
       const res = await multicall(c.rpc, calls);
-      const per = 2 + Object.keys(KNOBS).length + 2;
+      const per = 2 + Object.keys(KNOBS).length + 3;
       for (const [i, id] of ids.entries()) {
         const r = res.slice(i * per, i * per + per); const w = words(r[0]);
         if (w.length < 7 || /^0+$/.test(w[0])) continue;
@@ -346,11 +398,21 @@ for (const [key, c] of Object.entries(CHAINS)) {
           id, operator: addrW(w[0]), pendingOperator: ZERO.test(addrW(w[1])) ? null : addrW(w[1]), signer: ZERO.test(addrW(w[2])) ? null : addrW(w[2]),
           paused: num(w[3]) === 1, verified: num(w[4]) === 1, vanity: nib ? num(w[5]).toString(16).padStart(nib, "0") : "",
           uri, knobs, weth: q(0), usdc: c.usdc ? q(1) : false, noDevBuy: (NO_DEV_BUY[key] || []).includes(id),
+          payees: decodePayees(r[per - 1]),
         };
         // Metadata and logo: fetched again only when the URI changed or the logo is missing.
         if (old && old.uri === uri && old.meta?.v === META_VERSION && (old.logo || !old.meta.image)) { pad.meta = old.meta; pad.logo = old.logo; }
-        else { pad.meta = await padMeta(uri); if (pad.meta) pad.meta.v = META_VERSION; pad.logo = await saveLogo(pad.meta?.image, `${key}-${id}`); }
+        else { pad.meta = await padMeta(uri); if (pad.meta) pad.meta.v = META_VERSION; pad.logo = await saveLogo(pad.meta?.image, `${key}-${id}`); if (pad.meta?.website && /^https?:/.test(pad.meta.website) && !/bankr\.bot/.test(pad.meta.website)) pad.meta.social = { ...(await siteSocials(pad.meta.website)), ...pad.meta.social }; }
         if (pad.logo && !pad.logo.startsWith("logos/") && !/^https:\/\//.test(pad.logo)) pad.logo = null;
+        const known = KNOWN[key]?.[id];
+        if (known && (!pad.meta?.name || pad.meta.kind === "kept by hand" || pad.meta.kind === "bankr.bot app page")) {
+          pad.known = { level: known.level, source: known.source, seen: known.seen || [], note: known.note || null };
+          if (known.name) {
+            const social = old?.known && old.meta?.kind === "kept by hand" && old.meta.v === META_VERSION ? old.meta.social : { ...(known.website && !/bankr\.bot/.test(known.website) ? await siteSocials(known.website) : {}), ...(known.social || {}) };
+            pad.meta = { kind: "kept by hand", name: known.name, description: null, website: known.website || null, social, image: null, v: META_VERSION };
+            pad.logo = old?.known && old.logo ? old.logo : known.logo ? await saveLogo(known.logo, `${key}-${id}`) : known.website ? await saveLogo(await siteIcon(known.website), `${key}-${id}`) : null;
+          }
+        }
         ch.pads.push(pad);
       }
     }
@@ -358,6 +420,8 @@ for (const [key, c] of Object.entries(CHAINS)) {
     // Logs: registry history + factory launches, from the last scanned block.
     const from = st.logBlock ? st.logBlock + 1 : (c.start ?? Math.max(0, head - c.span * 50));
     const scan = await scanLogs(c, from, head, c.maxChunks || 2500).catch(() => ({ logs: [], to: from - 1, ok: false }));
+    // One-off: read the start ticks of launches scanned in earlier runs.
+    if (process.env.RESCAN_TICKS && c.start != null && from > c.start) { const back = await scanLogs(c, c.start, from - 1, 5000).catch(() => ({ logs: [] })); scan.logs = back.logs.concat(scan.logs); console.log(`${key}: rescanned ${back.logs.length} older logs for start ticks`); }
     if (scan.to >= from) st.logBlock = scan.to;
     ch.logStart = c.start ?? null; ch.logBlock = st.logBlock ?? null; ch.logsComplete = !!st.logBlock && st.logBlock >= head - c.span * 3 && !!c.start;
     const chainLaunch = new Map();
@@ -370,7 +434,7 @@ for (const [key, c] of Object.entries(CHAINS)) {
       if (kind === "launch") {
         if (lc(l.address) !== lc(c.factory)) continue;
         const w = words(l.data);
-        chainLaunch.set(lc(addrW(l.topics[1].slice(2))), { token: addrW(l.topics[1].slice(2)), launcher: addrW(l.topics[2].slice(2)), quote: addrW(l.topics[3].slice(2)), pad: num(w[3]), block });
+        chainLaunch.set(lc(addrW(l.topics[1].slice(2))), { token: addrW(l.topics[1].slice(2)), launcher: addrW(l.topics[2].slice(2)), quote: addrW(l.topics[3].slice(2)), pad: num(w[3]), block, tick: int24(w[1]) });
         continue;
       }
       if (lc(l.address) !== lc(REGISTRY)) continue;
@@ -401,7 +465,7 @@ for (const [key, c] of Object.entries(CHAINS)) {
         token: a.tokenAddress, launcher: a.launcher, pad: Number(a.launchpadId), time: Math.floor(Date.parse(a.deployedAt) / 1000) || old?.time || null,
         name: a.name ?? old?.name ?? null, symbol: a.symbol ?? old?.symbol ?? null, hidden: a.hidden ? 1 : 0,
         mc: a.market?.marketCapUsd != null ? Math.round(a.market.marketCapUsd) : null, vol: a.market?.volume24hUsd != null ? Math.round(a.market.volume24hUsd) : null,
-        img: old?.img || (typeof a.imageUrl === "string" && /^(https|ipfs):/.test(a.imageUrl) ? a.imageUrl.slice(0, 300) : old?.img ?? null), onchain: old?.onchain ?? 0, src: old?.src === "api+chain" ? "api+chain" : "api", quote: a.quoteAddress,
+        img: old?.img || (typeof a.imageUrl === "string" && /^(https|ipfs):/.test(a.imageUrl) ? a.imageUrl.slice(0, 300) : old?.img ?? null), onchain: old?.onchain ?? 0, src: old?.src === "api+chain" ? "api+chain" : "api", quote: a.quoteAddress, tick: old?.tick ?? null,
       });
     }
     if (!api) for (const [k, t] of prevTok) toks.set(k, t);
@@ -409,31 +473,63 @@ for (const [key, c] of Object.entries(CHAINS)) {
     // Launches found on-chain.
     for (const [k, l] of chainLaunch) {
       const t = toks.get(k);
-      if (t) { t.src = t.src === "chain" ? "chain" : "api+chain"; t.onchain = 1; continue; }
-      toks.set(k, { token: l.token, launcher: l.launcher, pad: l.pad, quote: l.quote, time: null, hidden: 0, img: null, onchain: 1, src: "chain", name: null, symbol: null, mc: null, vol: null, block: l.block });
+      if (t) { t.src = t.src === "chain" ? "chain" : "api+chain"; t.onchain = 1; if (l.tick != null) t.tick = l.tick; continue; }
+      toks.set(k, { token: l.token, launcher: l.launcher, pad: l.pad, quote: l.quote, time: null, hidden: 0, img: null, onchain: 1, src: "chain", name: null, symbol: null, mc: null, vol: null, block: l.block, tick: l.tick });
     }
     // On-chain check (factory.launcherOf) and token metadata, only for tokens not done before.
     if (process.env.REFETCH_EMPTY_IMG) for (const t of toks.values()) if (t.img === "") t.img = null; // one-off: retry logos found empty before
-    const todo = [...toks.values()].filter((t) => !t.onchain || t.img == null || !t.name);
+    const todo = [...toks.values()].filter((t) => !t.onchain || t.img == null || !t.name || t.supply == null);
     if (todo.length) {
       const res = await multicall(c.rpc, todo.flatMap((t) => [
         { to: c.factory, data: SEL.launcherOf + w32(t.token) }, { to: t.token, data: SEL.metadataUri },
-        { to: t.token, data: SEL.name }, { to: t.token, data: SEL.symbol },
+        { to: t.token, data: SEL.name }, { to: t.token, data: SEL.symbol }, { to: t.token, data: "0x18160ddd" },
       ]), 160).catch((e) => { console.log(`${key}: multicall failed: ${e.message}`); return null; });
       const uris = [];
       if (res) todo.forEach((t, i) => {
-        const L = words(res[4 * i])[0]; if (L && !/^0+$/.test(L)) t.onchain = 1;
-        try { if (!t.name && res[4 * i + 2]) t.name = str(res[4 * i + 2]); } catch {}
-        try { if (!t.symbol && res[4 * i + 3]) t.symbol = str(res[4 * i + 3]); } catch {}
-        if (t.img == null) { let u = ""; try { u = res[4 * i + 1] ? str(res[4 * i + 1]) : ""; } catch {} uris.push([t, u]); }
+        const L = words(res[5 * i])[0]; if (L && !/^0+$/.test(L)) t.onchain = 1;
+        try { if (!t.name && res[5 * i + 2]) t.name = str(res[5 * i + 2]); } catch {}
+        try { if (!t.symbol && res[5 * i + 3]) t.symbol = str(res[5 * i + 3]); } catch {}
+        try { const w = words(res[5 * i + 4])[0]; if (w) t.supply = Math.round(Number(BigInt("0x" + w) / 10n ** 18n)); } catch {}
+        if (t.img == null) { let u = ""; try { u = res[5 * i + 1] ? str(res[5 * i + 1]) : ""; } catch {} uris.push([t, u]); }
       });
       await pool(uris.slice(0, 1500), 8, async ([t, u]) => { const im = await tokenImage(u, t.token); if (im !== null) t.img = im; });
+    }
+    // Start ticks the log scan could not give (chains with slow or limited log RPCs): find the launch block from the
+    // launch time by binary search, then read the TokenLaunched event in a small range. At most 25 tokens a run.
+    const noTick = [...toks.values()].filter((t) => t.tick == null && t.time).slice(0, 25);
+    if (noTick.length) {
+      const urls = c.logs.concat(c.rpc); const ts = new Map();
+      const timeOf = async (b) => { if (!ts.has(b)) ts.set(b, Number(BigInt((await rpc(urls, "eth_getBlockByNumber", [hex(b), false])).timestamp))); return ts.get(b); };
+      let found = 0;
+      for (const t of noTick) {
+        try {
+          let lo = Math.max(0, head - 50_000_000), hi = head;
+          if (await timeOf(lo) > t.time) lo = 0;
+          while (hi - lo > 40) { const mid = Math.floor((lo + hi) / 2); if (await timeOf(mid) < t.time) lo = mid; else hi = mid; }
+          const logs = await rpc(urls, "eth_getLogs", [{ address: c.factory, topics: [Object.keys(TOPIC).find((k) => TOPIC[k] === "launch"), "0x" + t.token.slice(2).toLowerCase().padStart(64, "0")], fromBlock: hex(Math.max(0, lo - 200)), toBlock: hex(hi + 200) }]);
+          if (logs?.[0]) { t.tick = int24(words(logs[0].data)[1]); found++; }
+        } catch {}
+      }
+      console.log(`${key}: start ticks by launch time ${found}/${noTick.length}`);
     }
     // Chain-only launches: time from their block.
     await pool([...toks.values()].filter((t) => !t.time && t.block), 4, async (t) => { try { t.time = Number(BigInt((await rpc(c.logs.concat(c.rpc), "eth_getBlockByNumber", [hex(t.block), false])).timestamp)); } catch {} });
     const list = [...toks.values()].sort((a, b) => (b.time || 0) - (a.time || 0));
     writeFileSync(join(OUT, `tokens-${key}.json`), JSON.stringify({ chain: key, generated: out.generated, fields: FIELDS, tokens: list.map((t) => FIELDS.map((f) => t[f] ?? null)) }));
     ch.tokens = list.length;
+    // Start market cap of each launch: total supply x start price (1.0001^startTick, quote per token) x the quote's USD price today.
+    const quoteUsd = (q) => c.usdc && lc(q) === lc(c.usdc) ? 1 : lc(q) === lc(c.weth) ? PRICES[c.native] ?? null : null; // other quotes (e.g. tokenized stocks): no price, skipped
+    const startOf = (t) => {
+      if (t.tick == null || !t.quote || !t.supply) return null;
+      const dec = c.usdc && lc(t.quote) === lc(c.usdc) ? (key === "bsc" ? 18 : 6) : key === "arc" ? 6 : 18; // BNB Chain USDC has 18 decimals; Arc's native USDC token 6
+      const q = t.supply * Math.pow(1.0001, t.tick) * Math.pow(10, 18 - dec); const u = quoteUsd(t.quote); // the event's tick is always quote per token
+      return u == null ? null : q * u;
+    };
+    for (const p of ch.pads) {
+      const v = list.filter((t) => t.pad === p.id).map(startOf).filter((x) => x != null && isFinite(x)).sort((a, b) => a - b);
+      const at = (f) => Math.round(v[Math.min(v.length - 1, Math.floor(v.length * f))]); // percentiles, so a few odd launches do not set the range
+      p.startSeen = v.length ? { median: at(0.5), low: at(0.1), high: at(0.9), n: v.length } : null;
+    }
     ch.verify = {
       api: api ? api.length : null, onchain: list.filter((t) => t.onchain).length, notOnchain: list.filter((t) => !t.onchain).length,
       inLogs: list.filter((t) => t.src !== "api").length, chainOnly: list.filter((t) => t.src === "chain").length, hidden: list.filter((t) => t.hidden).length,
