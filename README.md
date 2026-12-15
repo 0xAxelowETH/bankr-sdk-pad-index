@@ -30,8 +30,9 @@ Terms follow the Bankr docs. A *launchpad* is an entry in the Bankr contracts wi
 
 | Layer | What | When | Where it runs |
 |---|---|---|---|
-| Live | pad status (paused, signer, verified) and new launches with market data | on open, then every 30 s while the tab is visible | the visitor's browser, calling public RPCs and the Bankr API directly |
-| Snapshot | pads, metadata, logos, token logos, on-chain verification, history | every 30 min | GitHub Actions (`.github/workflows/update-data.yml`), published to the `data` branch |
+| Live | pad status (paused, signer, verified), the number of pads (a pad registered after the snapshot is flagged at once) and new launches with market data | on open, then every 30 s while the tab is visible | the visitor's browser, calling public RPCs and the Bankr API directly |
+| Snapshot in an open tab | fee settings, payees, new pads, metadata | every 10 min while the tab is visible, applied without a reload when the snapshot is newer | the visitor's browser, reading the `data` branch |
+| Snapshot | pads, fee settings, payees, metadata, logos, token logos, on-chain verification, history | every 30 min. Pad websites, social links and logos are read again once a day (the 00 UTC run), so a change at the same metadata URI shows within a day | GitHub Actions (`.github/workflows/update-data.yml`), published to the `data` branch |
 | Site | static page | after changes to `main` | Vercel (deployed with the Vercel CLI) |
 
 The site has no server and no database, and it stores nothing about visitors. The `data` branch always holds a single commit, force-pushed by `github-actions[bot]`, so the repository does not grow. If the live sources are unreachable, the page shows the snapshot. If GitHub is unreachable, it falls back to the copy bundled in `public/data/`.

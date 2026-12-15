@@ -97,6 +97,7 @@ const KNOWN = {
     1: { level: "seen", seen: ["offsets.fun"], source: "same operator and payee as Base pad #2, where some launches come from offsets.fun" },
   },
 };
+const REFRESH_SITES = !!process.env.REFRESH_SITES; // re-read every pad website, social links and logo (daily)
 const META_VERSION = 6; // bump to re-read every pad's metadata after a parsing change
 const KNOBS = { 0: "steady", 1: "start", 2: "decay", 4: "holders", 5: "autoLp", 6: "buyback", 7: "vest", 18: "mcap", 19: "metaBytes" };
 
@@ -400,19 +401,22 @@ for (const [key, c] of Object.entries(CHAINS)) {
           uri, knobs, weth: q(0), usdc: c.usdc ? q(1) : false, noDevBuy: (NO_DEV_BUY[key] || []).includes(id),
           payees: decodePayees(r[per - 1]),
         };
-        // Metadata and logo: fetched again only when the URI changed or the logo is missing.
-        if (old && old.uri === uri && old.meta?.v === META_VERSION && (old.logo || !old.meta.image)) { pad.meta = old.meta; pad.logo = old.logo; }
+        // Metadata and logo: fetched again when the URI changed or the logo is missing, and once a day (REFRESH_SITES,
+        // set by the 00 UTC run) so a changed website, social link or logo at the same URI shows within a day.
+        if (old && old.uri === uri && old.meta?.v === META_VERSION && (old.logo || !old.meta.image) && !REFRESH_SITES) { pad.meta = old.meta; pad.logo = old.logo; }
         else { pad.meta = await padMeta(uri); if (pad.meta) pad.meta.v = META_VERSION; pad.logo = await saveLogo(pad.meta?.image, `${key}-${id}`); if (pad.meta?.website && /^https?:/.test(pad.meta.website) && !/bankr\.bot/.test(pad.meta.website)) pad.meta.social = { ...(await siteSocials(pad.meta.website)), ...pad.meta.social }; }
         if (pad.logo && !pad.logo.startsWith("logos/") && !/^https:\/\//.test(pad.logo)) pad.logo = null;
+        if (old && old.uri === uri) { if (!pad.meta && old.meta) pad.meta = old.meta; if (!pad.logo && old.logo) pad.logo = old.logo; } // a site that is down keeps what it had
         const known = KNOWN[key]?.[id];
         if (known && (!pad.meta?.name || pad.meta.kind === "kept by hand" || pad.meta.kind === "bankr.bot app page")) {
           pad.known = { level: known.level, source: known.source, seen: known.seen || [], note: known.note || null };
           if (known.name) {
-            const social = old?.known && old.meta?.kind === "kept by hand" && old.meta.v === META_VERSION ? old.meta.social : { ...(known.website && !/bankr\.bot/.test(known.website) ? await siteSocials(known.website) : {}), ...(known.social || {}) };
+            const social = old?.known && old.meta?.kind === "kept by hand" && old.meta.v === META_VERSION && !REFRESH_SITES ? old.meta.social : { ...(known.website && !/bankr\.bot/.test(known.website) ? await siteSocials(known.website) : {}), ...(known.social || {}) };
             pad.meta = { kind: "kept by hand", name: known.name, description: null, website: known.website || null, social, image: null, v: META_VERSION };
-            pad.logo = old?.known && old.logo ? old.logo : known.logo ? await saveLogo(known.logo, `${key}-${id}`) : known.website ? await saveLogo(await siteIcon(known.website), `${key}-${id}`) : null;
+            pad.logo = old?.known && old.logo && !REFRESH_SITES ? old.logo : (known.logo ? await saveLogo(known.logo, `${key}-${id}`) : known.website ? await saveLogo(await siteIcon(known.website), `${key}-${id}`) : null) || old?.logo || null;
           }
         }
+        if (pad.meta && old?.meta?.social && !Object.keys(pad.meta.social || {}).length && pad.meta.website === old.meta.website) pad.meta.social = old.meta.social; // site down: keep its socials
         ch.pads.push(pad);
       }
     }

@@ -314,6 +314,7 @@ const LIVE_RPC = {
   bsc: ["https://bsc-rpc.publicnode.com", "https://bsc-dataseed.bnbchain.org"],
 };
 const EVERY = 30000;
+const SNAP_EVERY = 600000; // an open tab re-reads the snapshot every 10 minutes (HTTP caching makes an unchanged one cheap)
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const short = (a) => a ? a.slice(0, 6) + "…" + a.slice(-4) : "";
@@ -746,9 +747,10 @@ async function rpcBatch(urls, body) {
   throw new Error("no RPC answered");
 }
 async function liveStatus(c) {
-  if (!c.pads.length) return;
-  const j = await rpcBatch(LIVE_RPC[c.key] || [c.rpc], c.pads.map((p, i) => ({ jsonrpc: "2.0", id: i, method: "eth_call", params: [{ to: REG, data: "0x06d07125" + p.id.toString(16).padStart(64, "0") }, "latest"] })));
+  // The same batch also asks the registry how many pads exist, so a pad registered after the snapshot shows at once.
+  const j = await rpcBatch(LIVE_RPC[c.key] || [c.rpc], c.pads.map((p, i) => ({ jsonrpc: "2.0", id: i, method: "eth_call", params: [{ to: REG, data: "0x06d07125" + p.id.toString(16).padStart(64, "0") }, "latest"] })).concat({ jsonrpc: "2.0", id: "n", method: "eth_call", params: [{ to: REG, data: "0xcbcab787" }, "latest"] }));
   for (const r of j) {
+    if (r.id === "n") { if (/^0x[0-9a-f]{1,64}$/i.test(r.result || "")) c.liveCount = Number(BigInt(r.result)); continue; }
     const p = c.pads[r.id]; const w = (r.result || "").slice(2).match(/.{64}/g); if (!p || !w || w.length < 7) continue;
     const sg = "0x" + w[2].slice(24);
     p.paused = BigInt("0x" + w[3]) === 1n; p.signer = /^0x0{40}$/.test(sg) ? null : sg; p.verified = BigInt("0x" + w[4]) === 1n;
@@ -771,11 +773,26 @@ async function liveLaunches(c, all) {
   } while (all && cursor && pages < 60);
   return added;
 }
+// A newer snapshot (fees, payees, new pads, metadata) replaces the old one without a reload. Live status is read again right after.
+let lastSnap = Date.now();
+async function refreshSnap() {
+  lastSnap = Date.now();
+  try {
+    const { j } = await getJson("pads.json");
+    if (!j?.chains || j.generated === D.generated) return;
+    j.chains = j.chains.filter((c) => c.count !== undefined);
+    for (const c of j.chains) for (const p of c.pads) { p.chain = c.key; p.snap = { paused: p.paused, signer: p.signer }; }
+    D = j; build();
+    for (const a of document.querySelectorAll("#chains a")) a.dataset.c === chain ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
+    getJson("history.json").then(({ j }) => { H = j; render(); }).catch(() => {});
+  } catch {}
+}
 async function live(force) {
   clearTimeout(timer);
   if (!D) return;
   if (!force && (paused || document.hidden)) { timer = setTimeout(live, EVERY); return; }
   $("dot").classList.remove("on"); $("liveTxt").textContent = "Refreshing live data…";
+  if (Date.now() - lastSnap > SNAP_EVERY) await refreshSnap();
   const keys = keysIn(); let ok = 0, added = 0; const bad = [];
   await Promise.all(D.chains.map(async (c) => {
     try {
@@ -785,9 +802,10 @@ async function live(force) {
     } catch { bad.push(c.label); }
   }));
   const changed = D.chains.flatMap((c) => c.pads).filter((p) => p.paused !== p.snap.paused || p.signer !== p.snap.signer).length;
+  const newPads = D.chains.reduce((s, c) => s + Math.max(0, (c.liveCount ?? c.count) - c.count), 0);
   lastLive = Date.now();
   $("dot").classList.toggle("on", ok > 0);
-  $("liveTxt").innerHTML = `Live · updated ${esc(new Date().toLocaleTimeString())}${paused ? " · auto-refresh paused" : ` · next in ${EVERY / 1000}s`}${bad.length ? ` · unreachable: ${esc(bad.join(", "))} (showing snapshot)` : ""}${added ? ` · <span class="chg">${added} new launch${added === 1 ? "" : "es"}</span>` : ""}${changed ? ` · <span class="chg">${changed} pad status change${changed === 1 ? "" : "s"} since the snapshot</span>` : ""}`;
+  $("liveTxt").innerHTML = `Live · updated ${esc(new Date().toLocaleTimeString())}${paused ? " · auto-refresh paused" : ` · next in ${EVERY / 1000}s`}${bad.length ? ` · unreachable: ${esc(bad.join(", "))} (showing snapshot)` : ""}${added ? ` · <span class="chg">${added} new launch${added === 1 ? "" : "es"}</span>` : ""}${changed ? ` · <span class="chg">${changed} pad status change${changed === 1 ? "" : "s"} since the snapshot</span>` : ""}${newPads ? ` · <span class="chg">${newPads} new launchpad${newPads === 1 ? "" : "s"} registered (${esc(D.chains.filter((c) => c.liveCount > c.count).map((c) => c.label).join(", "))}), full details in the next snapshot</span>` : ""}`;
   render();
   timer = setTimeout(live, EVERY);
 }

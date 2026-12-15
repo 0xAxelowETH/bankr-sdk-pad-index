@@ -30,7 +30,7 @@ jobs:
       - name: Collect
         run: |
           # once a day (the 00:07 UTC run), retry token logos that came back empty
-          if [ "$(date -u +%H)" = "00" ]; then export REFETCH_EMPTY_IMG=1; fi
+          if [ "$(date -u +%H)" = "00" ]; then export REFETCH_EMPTY_IMG=1 REFRESH_SITES=1; fi
           node scripts/collect.mjs --out out
       - name: Publish to the data branch
         run: |
