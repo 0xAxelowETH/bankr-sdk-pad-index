@@ -11,71 +11,99 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--sky:#4fb3e8;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f1f8);--mut:light-dark(#4d6178,#9db2c6);--line:light-dark(#dbe6ef,#1d3149);--card:light-dark(#f4f9fc,#102136);--acc:#ff7a1a;--ok:light-dark(#0b7a43,#4cd68f);--band:light-dark(#4fb3e8,#123a5c);--bandink:light-dark(#0b1d33,#eaf6ff);--gray:light-dark(#9db2c6,#3b5674)}
+:root{color-scheme:light dark;--sky:#4fb3e8;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f1f8);--mut:light-dark(#4d6178,#9db2c6);--line:light-dark(#dbe6ef,#1d3149);--card:light-dark(#f4f9fc,#102136);--acc:#ff7a1a;--ok:light-dark(#0b7a43,#4cd68f);--band:light-dark(#4fb3e8,#123a5c);--bandink:light-dark(#0b1d33,#eaf6ff);--gray:light-dark(#9db2c6,#3b5674);--warn:light-dark(#a33c00,#ff9a4d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.05;margin:0}
 a{color:inherit}
 pre,.scroll{overflow-x:auto}code,.addr{overflow-wrap:anywhere;font:13px/1.4 ui-monospace,Consolas,monospace}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
-header{background:var(--band);color:var(--bandink);padding:24px 0 0}
+header{background:var(--band);color:var(--bandink);padding:22px 0 22px}
 .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
 .brand{font:700 17px Outfit,sans-serif}.brand span{font:500 14px Inter,sans-serif;opacity:.85}
 .snap{font-size:13px;opacity:.85}
-h1{font-size:clamp(32px,5vw,52px);font-weight:700;margin:18px 0 10px;max-width:24ch}
-.lead{max-width:70ch;margin:0 0 20px;opacity:.92}
+h1{font-size:clamp(30px,5vw,50px);font-weight:700;margin:16px 0 10px;max-width:24ch}
+.lead{max-width:72ch;margin:0 0 18px;opacity:.92}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:2px}
-.fig{padding:14px 16px 16px;background:light-dark(rgba(255,255,255,.28),rgba(255,255,255,.05))}
-.fig b{display:block;font:700 34px/1 Outfit,sans-serif;font-variant-numeric:tabular-nums}
+.fig{padding:13px 16px 15px;background:light-dark(rgba(255,255,255,.28),rgba(255,255,255,.05))}
+.fig b{display:block;font:700 32px/1 Outfit,sans-serif;font-variant-numeric:tabular-nums}
 .fig span{font-size:13px}
-.fig.hot b{color:light-dark(#a33c00,#ff9a4d)}
+.fig.hot b{color:var(--warn)}
 .live{font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
 .live button{font:600 14px Inter,sans-serif;background:light-dark(rgba(255,255,255,.5),rgba(255,255,255,.1));color:inherit;border:0;border-radius:8px;padding:0 14px;min-height:40px;cursor:pointer}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--gray);display:inline-block}
 .dot.on{background:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.25)}
-.chg{color:light-dark(#a33c00,#ff9a4d);font-weight:700}
-nav.chains{display:flex;gap:4px;flex-wrap:wrap;margin-top:18px}
-nav.chains a{text-decoration:none;padding:12px 14px;min-height:44px;font-weight:600;border-radius:10px 10px 0 0;background:light-dark(rgba(255,255,255,.35),rgba(255,255,255,.06))}
-nav.chains a[aria-current=page]{background:var(--bg);color:var(--ink)}
-nav.chains small{font-weight:400;opacity:.7;margin-left:6px}
+.chg{color:var(--warn);font-weight:700}
+/* sticky bar */
+.bar-top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 4px 14px -10px rgba(0,0,0,.35)}
+.bar-top .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;min-height:60px}
+nav.chains{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;padding:8px 0}
+nav.chains a{display:flex;align-items:center;gap:7px;text-decoration:none;padding:0 12px;min-height:44px;font-weight:600;font-size:15px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
+nav.chains a:hover{background:var(--card)}
+nav.chains a[aria-current=page]{background:var(--ink);color:var(--bg)}
+nav.chains small{font-weight:400;opacity:.7}
+nav.sections{display:flex;gap:4px;flex:none}
+nav.sections a{font-size:14px;font-weight:600;text-decoration:none;padding:0 10px;min-height:44px;display:flex;align-items:center;color:var(--mut)}
+nav.sections a:hover{color:var(--ink)}
+@media(max-width:760px){.bar-top .wrap{flex-direction:column;align-items:stretch;gap:0}nav.sections{border-top:1px solid var(--line);justify-content:space-around}}
+.clogo{width:20px;height:20px;border-radius:50%;flex:none;object-fit:cover;vertical-align:middle;background:#fff}
+.clogo.s{width:16px;height:16px}
+.qlogo{width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:4px}
 main{padding:26px 0 40px}
+section{scroll-margin-top:120px}
 .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
 h2{font-size:28px;margin-bottom:6px}
-.sub{color:var(--mut);margin:0 0 16px;font-size:15px}
+.sub{color:var(--mut);margin:0 0 14px;font-size:15px}
 .bars{display:grid;gap:6px}
-.bar{display:grid;grid-template-columns:9em minmax(0,1fr) 3.4em;gap:10px;align-items:center;font-size:14px;cursor:pointer;background:none;border:0;color:inherit;padding:2px 0;text-align:left;font-family:inherit;min-height:28px}
+.bar{display:grid;grid-template-columns:11em minmax(0,1fr) 3.4em;gap:10px;align-items:center;font-size:14px;cursor:pointer;background:none;border:0;color:inherit;padding:2px 0;text-align:left;font-family:inherit;min-height:30px}
+.bar:hover span{text-decoration:underline}
 .bar i{display:block;height:18px;border-radius:4px;background:var(--sky)}
 .bar.paused i{background:var(--acc)}.bar.signed i{background:var(--gray)}
 .bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
-.bar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:10px}
+.bar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;gap:6px;align-items:center}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:10px;align-items:center}
 .key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.linkbtn{background:none;border:0;color:var(--ink);font:600 14px Inter,sans-serif;text-decoration:underline;cursor:pointer;padding:0;min-height:44px}
 .latest{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--card)}
-.latest ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.latest li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.latest ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.latest li{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
 .latest li.new{animation:flash 2s}
 @keyframes flash{from{background:light-dark(#fff1e6,#3a2412)}to{background:transparent}}
-.ico{width:30px;height:30px;border-radius:8px;background:var(--line);object-fit:cover;display:grid;place-items:center;font:600 12px Outfit,sans-serif;color:var(--mut);flex:none}
-.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:34px 0 14px}
+.ico{width:32px;height:32px;border-radius:9px;background:var(--line);object-fit:cover;display:grid;place-items:center;font:600 12px Outfit,sans-serif;color:var(--mut);flex:none}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:34px 0 12px}
 .tools h2{margin:0 auto 0 0}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
 .seg button{border:0;background:none;color:inherit;font:600 14px Inter,sans-serif;padding:0 13px;min-height:44px;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 input[type=search],select{font:16px Inter,sans-serif;padding:0 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);max-width:100%}
 input[type=search]{width:250px}
-label.chk{display:flex;gap:8px;align-items:center;font-size:14px;min-height:44px;cursor:pointer}
-label.chk input{width:18px;height:18px}
+.chipbox{display:flex;gap:6px;flex-wrap:wrap}
+.chipbox label{display:flex;gap:7px;align-items:center;font-size:14px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:999px;cursor:pointer}
+.chipbox label:has(input:checked){background:var(--card);border-color:var(--ink)}
+.chipbox input{width:16px;height:16px;margin:0}
 input:focus-visible,button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+details.help{border:1px solid var(--line);border-radius:12px;background:var(--card);margin:0 0 16px}
+details.help summary{cursor:pointer;padding:12px 16px;font-weight:600;min-height:44px}
+details.help dl{padding:0 16px 14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 22px}
+details.help dd{font-weight:400;font-size:14px;color:var(--mut)}
+details.help dt{font-size:14px;color:var(--ink);font-weight:600}
 .pads{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}
-.pad{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--card);display:flex;flex-direction:column;gap:10px;border-top:4px solid var(--sky)}
+.pad{content-visibility:auto;contain-intrinsic-size:auto 330px;border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--card);display:flex;flex-direction:column;gap:10px;border-top:4px solid var(--sky)}
 .pad.paused{border-top-color:var(--acc)}.pad.signed{border-top-color:var(--gray)}
 .ph{display:flex;justify-content:space-between;gap:10px;align-items:start}
 .ph h3{font-size:21px}
-.no{color:var(--mut);font:600 14px Outfit,sans-serif}
+.ph h3.unnamed{font:600 16px Inter,sans-serif;color:var(--mut)}
+.no{color:var(--mut);font:600 14px Outfit,sans-serif;display:flex;gap:6px;align-items:center}
 .pt{display:flex;gap:12px;align-items:center}
-.plogo{width:46px;height:46px;border-radius:12px;object-fit:cover;background:var(--line);flex:none;display:grid;place-items:center;font:700 16px Outfit,sans-serif;color:var(--mut)}
+.lw{position:relative;flex:none}
+.lw .clogo{position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;border:2px solid var(--card)}
+.plogo{width:48px;height:48px;border-radius:12px;object-fit:cover;background:var(--line);display:grid;place-items:center;font:700 15px Outfit,sans-serif;color:#fff}
 .chip{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap}
 .chip.open{background:light-dark(#dff2fc,#12385a);color:light-dark(#0b4f7a,#9fdcff)}
 .chip.paused{background:light-dark(#ffe6d3,#4a2410);color:light-dark(#a33c00,#ffb27a)}
@@ -84,17 +112,22 @@ input:focus-visible,button:focus-visible,a:focus-visible,select:focus-visible{ou
 dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;margin:0}
 dt{font-size:12px;color:var(--mut)}dd{margin:0;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
 .tags{display:flex;gap:6px;flex-wrap:wrap}
-.tag{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--mut)}
-.tag.warn{color:light-dark(#a33c00,#ff9a4d);border-color:var(--acc)}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--mut);white-space:nowrap}
+.tag.warn{color:var(--warn);border-color:var(--acc)}
 .tag.good{color:var(--ok);border-color:var(--ok)}
+.tag.new{color:light-dark(#0b4f7a,#9fdcff);border-color:var(--sky)}
+.note-pad{font-size:13px;color:var(--mut);margin:0}
 .links{display:flex;gap:12px;flex-wrap:wrap;font-size:14px}.links a{font-weight:600}
 .pf{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:auto;align-items:center}
 .btn{font:600 14px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:0 14px;min-height:44px;cursor:pointer}
+.cp{font:600 11px Inter,sans-serif;color:var(--mut);background:none;border:1px solid var(--line);border-radius:6px;padding:2px 6px;cursor:pointer;margin-left:4px;min-height:24px}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th{text-align:left;font-size:12px;color:var(--mut);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
 td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .tn{display:flex;gap:10px;align-items:center}
+.padlink{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0;display:flex;gap:6px;align-items:center;text-align:left;min-height:32px}
+.padlink:hover span{text-decoration:underline}
 .more{display:flex;justify-content:center;gap:10px;margin-top:14px;align-items:center;color:var(--mut);font-size:14px}
 .more button:disabled{opacity:.4;cursor:default}
 dialog{border:0;border-radius:16px;padding:0;width:min(1000px,calc(100vw - 24px));max-height:calc(100vh - 40px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
@@ -102,7 +135,7 @@ dialog::backdrop{background:rgba(5,15,30,.55)}
 .dh{position:sticky;top:0;z-index:1;background:var(--band);color:var(--bandink);padding:18px 20px;display:flex;justify-content:space-between;gap:12px;align-items:start}
 .dh button{background:rgba(255,255,255,.25);color:inherit;border:0;border-radius:8px;min-width:44px;min-height:44px;font-size:22px;cursor:pointer}
 .db{padding:18px 20px}
-.db dl{grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin:14px 0 18px}
+.db dl{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin:14px 0 18px}
 .db h3{font-size:20px;margin:22px 0 10px}
 .tl{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--line);display:grid;gap:10px}
 .tl li{position:relative;font-size:14px}
@@ -115,31 +148,35 @@ dialog::backdrop{background:rgba(5,15,30,.55)}
 .src p,.src li{max-width:80ch}
 .src pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:13px/1.5 ui-monospace,Consolas,monospace}
 .copy{float:right;font:600 12px Inter,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer;min-height:32px}
-.ok{color:var(--ok);font-weight:600}.bad{color:light-dark(#a33c00,#ff9a4d);font-weight:600}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--warn);font-weight:600}
 footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:14px;color:var(--mut)}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:12px}.stack td:empty{display:none}dl{grid-template-columns:repeat(2,minmax(0,1fr))}input[type=search]{width:100%}.bar{grid-template-columns:7em minmax(0,1fr) 3em}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:12px}.stack td:empty{display:none}dl{grid-template-columns:repeat(2,minmax(0,1fr))}input[type=search]{width:100%}.bar{grid-template-columns:8.5em minmax(0,1fr) 3em}.fig b{font-size:26px}}
 @media(prefers-reduced-motion:reduce){.latest li.new{animation:none}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header>
   <div class="wrap">
     <div class="top"><div class="brand">Bankr SDK Pad Index <span>· Independent index of Bankr Launch SDK launchpads</span></div><span class="snap" id="snap">Loading…</span></div>
     <h1 id="headline">Every launchpad built on the Bankr Launch SDK, on every chain</h1>
-    <p class="lead">Which pads are open, paused or need an operator signature, their fees and settings, their history, and every token launched through them. Read from public on-chain data and the Bankr public API, refreshed live in your browser. Independent, not affiliated with Bankr.</p>
+    <p class="lead">See which pads you can launch on right now, what they charge, how they changed over time, and every token launched through them. Read from public on-chain data and the Bankr public API, refreshed live in your browser. Independent, not affiliated with Bankr.</p>
     <div class="figs" id="figs"></div>
     <div class="live"><span class="dot" id="dot"></span><span id="liveTxt">Connecting to live data…</span><button id="liveBtn">Refresh now</button><button id="pauseBtn" aria-pressed="false">Pause auto-refresh</button></div>
-    <nav class="chains" id="chains" aria-label="Chains"></nav>
   </div>
 </header>
+<div class="bar-top">
+  <div class="wrap">
+    <nav class="chains" id="chains" aria-label="Chain"></nav>
+    <nav class="sections" aria-label="Sections"><a href="#pads">Launchpads</a><a href="#tokens">Tokens</a><a href="#sources">Sources</a></nav>
+  </div>
+</div>
 <main class="wrap">
-  <section class="hero">
+  <section class="hero" id="overview">
     <div>
       <h2 id="barsTitle">Launches per pad</h2>
       <p class="sub" id="barsSub">Select a pad to see its settings, history and tokens.</p>
       <div class="bars" id="bars"></div>
-      <div class="key"><span><i style="background:var(--sky)"></i>Open</span><span><i style="background:var(--acc)"></i>Paused</span><span><i style="background:var(--gray)"></i>Needs operator signer</span></div>
+      <div class="key"><span><i style="background:var(--sky)"></i>Open</span><span><i style="background:var(--acc)"></i>Paused</span><span><i style="background:var(--gray)"></i>Needs operator signer</span><button class="linkbtn" id="barsMore" hidden></button></div>
     </div>
     <div class="latest">
       <h2 style="font-size:22px">Latest launches</h2>
@@ -148,23 +185,58 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:14px;color
     </div>
   </section>
 
-  <div class="tools">
-    <h2 id="padsTitle">Launchpads</h2>
-    <div class="seg" role="group" aria-label="Status filter" id="seg">
-      <button data-f="all" aria-pressed="true">All</button><button data-f="open" aria-pressed="false">Open</button><button data-f="paused" aria-pressed="false">Paused</button><button data-f="signed" aria-pressed="false">Signer</button><button data-f="verified" aria-pressed="false">Verified</button>
+  <section id="pads">
+    <div class="tools">
+      <h2 id="padsTitle">Launchpads</h2>
+      <div class="seg" role="group" aria-label="Status" id="seg">
+        <button data-f="all" aria-pressed="true">All</button><button data-f="open" aria-pressed="false">Open</button><button data-f="paused" aria-pressed="false">Paused</button><button data-f="signed" aria-pressed="false">Needs signer</button>
+      </div>
     </div>
-    <input type="search" id="padq" placeholder="Search pads or operators" aria-label="Search pads">
-  </div>
-  <div class="pads" id="pads"></div>
+    <div class="filters">
+      <select id="padSort" aria-label="Sort launchpads"><option value="tokens">Most tokens</option><option value="fee">Lowest steady fee</option><option value="newest">Newest pads</option><option value="id">Pad number</option></select>
+      <select id="padQuote" aria-label="Quote token"><option value="">Any quote token</option><option value="weth">Wrapped native (WETH / WBNB)</option><option value="usdc">USDC</option></select>
+      <div class="chipbox">
+        <label><input type="checkbox" id="fVerified"> Verified by Bankr</label>
+        <label><input type="checkbox" id="fDevbuy"> Dev buy allowed</label>
+        <label><input type="checkbox" id="fSite"> Has website</label>
+        <label><input type="checkbox" id="fVanity"> Vanity address</label>
+      </div>
+      <input type="search" id="padq" placeholder="Search name, number or operator" aria-label="Search pads">
+    </div>
+    <details class="help">
+      <summary>How to read a launchpad card</summary>
+      <dl>
+        <div><dt>Open / Paused / Needs signer</dt><dd>Open: anyone can launch now. Paused: the operator stopped launches for now. Needs signer: the operator must approve every launch, so you cannot launch on your own.</dd></div>
+        <div><dt>Verified by Bankr</dt><dd>Bankr marked this pad as verified in the registry.</dd></div>
+        <div><dt>Steady fee</dt><dd>The trading fee on every buy and sell once the launch fee has worn off. "Fee range" is the lowest and highest steady fee the operator allows.</dd></div>
+        <div><dt>Start fee / decay</dt><dd>A higher fee right at launch, against snipers. It falls to the steady fee over the decay time.</dd></div>
+        <div><dt>Start mcap</dt><dd>The market cap a new token starts at on this pad.</dd></div>
+        <div><dt>Max vest</dt><dd>The largest share of supply a creator can lock for themselves in vesting.</dd></div>
+        <div><dt>Quote token</dt><dd>What the token trades against: the chain's wrapped native token (WETH, WBNB) or USDC.</dd></div>
+        <div><dt>Vanity address</dt><dd>Every token on this pad has an address ending in these characters.</dd></div>
+        <div><dt>Dev buy</dt><dd>Whether the creator can buy their own token in the launch transaction.</dd></div>
+      </dl>
+    </details>
+    <div class="pads" id="padList"></div>
+  </section>
 
-  <div class="tools">
-    <h2 id="tokTitle">Tokens</h2>
-    <select id="sort" aria-label="Sort tokens"><option value="time">Newest first</option><option value="mc">Market cap</option><option value="vol">24h volume</option></select>
-    <label class="chk"><input type="checkbox" id="showHidden"> Show tokens hidden by Bankr</label>
-    <input type="search" id="tokq" placeholder="Name, symbol or address" aria-label="Search tokens">
-  </div>
-  <div class="scroll"><table class="stack"><thead><tr><th>Token</th><th>Pad</th><th class="n">Market cap</th><th class="n">24h volume</th><th>Address</th><th>Launched</th><th>Links</th></tr></thead><tbody id="toks"></tbody></table></div>
-  <div class="more"><button class="btn" id="prev">Previous</button><span id="pageinfo"></span><button class="btn" id="next">Next</button></div>
+  <section id="tokens">
+    <div class="tools">
+      <h2 id="tokTitle">Tokens</h2>
+    </div>
+    <div class="filters">
+      <select id="tokPad" aria-label="Launchpad"><option value="">All launchpads</option></select>
+      <select id="tokTime" aria-label="Launched within"><option value="0">Any time</option><option value="3600">Last hour</option><option value="86400">Last 24 hours</option><option value="604800">Last 7 days</option><option value="2592000">Last 30 days</option></select>
+      <select id="sort" aria-label="Sort tokens"><option value="time">Newest first</option><option value="mc">Market cap</option><option value="vol">24h volume</option></select>
+      <div class="chipbox">
+        <label><input type="checkbox" id="hasMc"> Has market cap</label>
+        <label><input type="checkbox" id="showHidden"> Show tokens hidden by Bankr</label>
+      </div>
+      <input type="search" id="tokq" placeholder="Name, symbol or address" aria-label="Search tokens">
+    </div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Token</th><th>Launchpad</th><th class="n">Market cap</th><th class="n">24h volume</th><th>Address</th><th>Launched</th><th>Links</th></tr></thead><tbody id="toks"></tbody></table></div>
+    <div class="more"><button class="btn" id="prev">Previous</button><span id="pageinfo"></span><button class="btn" id="next">Next</button></div>
+  </section>
 
   <section class="src" id="sources">
     <h2>Sources and how to verify</h2>
@@ -176,14 +248,14 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:14px;color
     </ul>
     <h3>Coverage and checks per chain</h3>
     <div class="scroll"><table class="stack"><thead><tr><th>Chain</th><th class="n">Pads</th><th class="n">Tokens</th><th class="n">From Bankr API</th><th class="n">Verified on-chain</th><th class="n">Found only on-chain</th><th class="n">Hidden by Bankr</th><th>Log history</th></tr></thead><tbody id="verTable"></tbody></table></div>
-    <p class="note">"Verified on-chain" means the factory's <code>launcherOf(token)</code> returns the launcher, so the token was really launched through the Bankr SDK factory. "Found only on-chain" means a <code>TokenLaunched</code> event the API does not list.</p>
+    <p class="note">"Verified on-chain" means the factory's <code>launcherOf(token)</code> returns the launcher, so the token really was launched through the Bankr SDK factory. "Found only on-chain" means a <code>TokenLaunched</code> event the API does not list. New launches seen live are checked at the next snapshot.</p>
     <h3>Contracts</h3>
     <div class="scroll"><table class="stack"><thead><tr><th>Chain</th><th>Chain ID</th><th>Registry</th><th>Launch factory</th><th>Settings</th><th>RPC used</th></tr></thead><tbody id="srcTable"></tbody></table></div>
-    <p class="note">Addresses match the Bankr docs page <a href="https://docs.bankr.bot/token-launching/launch-sdk/chains">Chains and addresses</a>.</p>
+    <p class="note">Addresses match the Bankr docs page <a href="https://docs.bankr.bot/token-launching/launch-sdk/chains">Chains and addresses</a>. Chain and token logos belong to their owners and are shown only to identify each network.</p>
     <h3>What each field is read from</h3>
     <ul>
       <li><b>Operator, signer, paused, verified, vanity:</b> <code>registry.getLaunchpad(uint64 id)</code> returns <code>(operator, pendingOperator, signer, paused, verified, (vanity uint24, nibbles uint8))</code>. A signer means the operator must approve every launch. A paused pad rejects launches with <code>LaunchpadPaused()</code>. "Verified" is set by Bankr with <code>setVerified</code>.</li>
-      <li><b>Name, website, logo, description:</b> <code>registry.metadataUriOf(uint64 id)</code>, published by the pad's operator. It can be a JSON file, a <code>data:</code> URI or the pad's website (its title and icon are used then). Logos are copied once and served from this site. Pads with no metadata are shown as "Pad #id".</li>
+      <li><b>Name, website, logo, description:</b> <code>registry.metadataUriOf(uint64 id)</code>, published by the pad's operator. It can be a JSON file, a <code>data:</code> URI or the pad's website (its title and icon are used then; for an app hosted on bankr.bot, the app's name). Logos are copied once and served from this site. Pads with no metadata show "No name published".</li>
       <li><b>Fees, market cap, vesting, metadata limit:</b> <code>settings.knobOf(uint64 id, uint8 knob)</code> returns <code>(min, max, default)</code>. Knobs: 0 steady fee (pips, 10000 = 1%), 1 start fee, 2 fee decay (seconds), 4 holders share (bps), 5 auto-LP share (bps), 7 creator vest (bps), 18 start market cap (USD), 19 metadata bytes.</li>
       <li><b>Quote tokens:</b> <code>settings.isQuoteAllowed(uint64 id, address quote)</code>.</li>
       <li><b>History:</b> registry events <code>LaunchpadRegistered</code>, <code>LaunchpadPausedSet</code>, <code>LaunchpadSignerSet</code>, <code>LaunchpadMetadataSet</code>, <code>LaunchpadVerifiedSet</code>, <code>LaunchpadOperatorTransferred</code>, <code>LaunchpadVanitySet</code>.</li>
@@ -196,12 +268,12 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:14px;color
     <h3>Check it yourself</h3>
     <p>With <a href="https://getfoundry.sh">Foundry's cast</a>, for example Base pad #23:</p>
     <pre id="castEx"></pre>
-    <p>The collector is open source and holds no keys: <a id="repoLink" href="https://github.com/0xAxelowETH/bankr-sdk-pad-index">github.com/0xAxelowETH/bankr-sdk-pad-index</a>.</p>
+    <p>The collector is open source and holds no keys: <a href="https://github.com/0xAxelowETH/bankr-sdk-pad-index">github.com/0xAxelowETH/bankr-sdk-pad-index</a>.</p>
   </section>
 </main>
-<footer><div class="wrap">Bankr SDK Pad Index is an independent project. It is not affiliated with, endorsed by or operated by Bankr. "Bankr" is used only to name the SDK and contracts whose public data it reads. Launchpad names and logos belong to their operators. Nothing here is financial advice, and nothing on this page signs or sends transactions. <a href="#sources">Sources and how to verify</a>.</div></footer>
+<footer><div class="wrap">Bankr SDK Pad Index is an independent project. It is not affiliated with, endorsed by or operated by Bankr. "Bankr" is used only to name the SDK and contracts whose public data it reads. Launchpad names and logos belong to their operators; chain and token logos belong to their owners. Nothing here is financial advice, and nothing on this page signs or sends transactions. <a href="#sources">Sources and how to verify</a>.</div></footer>
 
-<dialog id="dlg" aria-labelledby="dlgTitle"><div class="dh"><div><div id="dlgChain" style="font-size:13px;opacity:.85"></div><h2 id="dlgTitle"></h2></div><button id="dlgClose" aria-label="Close">×</button></div><div class="db" id="dlgBody"></div></dialog>
+<dialog id="dlg" aria-labelledby="dlgTitle"><div class="dh"><div><div id="dlgChain" style="font-size:13px;opacity:.9;display:flex;gap:6px;align-items:center"></div><h2 id="dlgTitle"></h2></div><button id="dlgClose" aria-label="Close">×</button></div><div class="db" id="dlgBody"></div></dialog>
 
 <script>
 {
@@ -210,6 +282,8 @@ const LOCAL = "data/";
 const LOGO_CDN = "https://cdn.jsdelivr.net/gh/0xAxelowETH/bankr-sdk-pad-index@data/"; // serves logos with the right image type
 const API = "https://api.bankr.bot";
 const REG = "0x893Bfef8dD523e9cf28f91498eE305Cbeb37ac80";
+const CHAIN_LOGO = { base: "img/base.png", robinhood: "img/robinhood.png", arbitrum: "img/arbitrum.png", arc: "img/arc.png", ethereum: "img/ethereum.png", bsc: "img/bsc.png" };
+const QUOTE_LOGO = { WETH: "img/ethereum.png", WBNB: "img/wbnb.png", USDC: "img/usdc.png" };
 const LIVE_RPC = {
   base: ["https://base-rpc.publicnode.com", "https://mainnet.base.org"],
   robinhood: ["https://rpc.mainnet.chain.robinhood.com", "https://robinhood.drpc.org"],
@@ -240,17 +314,30 @@ const safeUrl = (u) => /^https?:\/\//i.test(u || "") ? u : "#";
 const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
 const status = (p) => p.paused ? "paused" : p.signer ? "signed" : "open";
 const LABEL = { open: "Open", paused: "Paused", signed: "Needs signer" };
-const padName = (p) => p.meta?.name || (p.id === 0 ? "Bankr (default pad)" : "Pad #" + p.id);
-const imgUrl = (s) => !s ? "" : s.startsWith("data:image/") ? s : s.startsWith("ipfs://") ? "https://ipfs.io/ipfs/" + s.replace(/^ipfs:\/\/(ipfs\/)?/, "") : /^https:\/\//.test(s) ? s : "";
-const ico = (t) => { const u = imgUrl(t.img); return u ? `<img class="ico" alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(u)}" data-fb="${esc((t.symbol || "?").slice(0, 2))}">` : `<span class="ico">${esc((t.symbol || "?").slice(0, 2))}</span>`; };
+// A pad whose metadata is an app page on bankr.bot carries Bankr's page title; name it after the app.
+const appName = (p) => { const m = /bankr\.bot\/u\/[^/]+\/apps\/([^/?#]+)/i.exec(p.meta?.website || p.uri || ""); return m ? m[1].split(/[-_]/).map((w) => w.toUpperCase() === "OK" ? "OK" : w[0].toUpperCase() + w.slice(1)).join(" ") : null; };
+const realName = (p) => { if (p.id === 0) return "Bankr default pad"; const n = p.meta?.name; if (n && /^bankr$/i.test(n.trim())) return appName(p); return n || null; };
+const padName = (p) => realName(p) || "Pad #" + p.id;
+const isBankrAppLogo = (p) => !!appName(p) && /^bankr$/i.test((p.meta?.name || "").trim());
+const clogo = (key, cls = "") => CHAIN_LOGO[key] ? `<img class="clogo ${cls}" alt="" src="${CHAIN_LOGO[key]}">` : "";
+const qtag = (label) => `<span class="tag">${QUOTE_LOGO[label] ? `<img class="qlogo" alt="" src="${QUOTE_LOGO[label]}">` : ""}${esc(label)}</span>`;
+const hue = (s) => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
+// ipfs.io and dweb.link no longer serve files directly; Filebase first, Pinata as fallback.
+const IPFS_GW = ["https://ipfs.filebase.io/ipfs/", "https://gateway.pinata.cloud/ipfs/"];
+const imgUrl = (s) => !s ? "" : s.startsWith("data:image/") ? s : s.startsWith("tlogos/") ? (BASE === REMOTE ? LOGO_CDN : LOCAL) + s : s.startsWith("ipfs://") ? IPFS_GW[0] + s.replace(/^ipfs:\/\/(ipfs\/)?/, "") : /^https:\/\//.test(s) ? s.replace(/^https:\/\/(ipfs\.io|dweb\.link|cloudflare-ipfs\.com)\/ipfs\//, IPFS_GW[0]) : "";
+const ico = (t) => { const u = imgUrl(t.img); return u ? `<img class="ico" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${esc(u)}" data-fb="${esc((t.symbol || "?").slice(0, 2))}">` : `<span class="ico">${esc((t.symbol || "?").slice(0, 2))}</span>`; };
+const labelCells = (root) => { for (const c of root.querySelectorAll('.stack td:not([data-l])')) { let i = 0, p = c; while (p = p.previousElementSibling) i += p.colSpan; c.dataset.l = c.closest('table').rows[0].cells[i]?.textContent || ''; } };
+// Write HTML only when it changed, so a refresh does not rebuild the page and reload its images.
+const setHTML = (el, html) => { if (el._h === html) return false; el._h = html; el.innerHTML = html; labelCells(el.closest("table") || el); return true; };
+const copyBtn = (v) => `<button class="cp" data-copy="${esc(v)}" aria-label="Copy address">Copy</button>`;
 
-let D = null, BASE = LOCAL, H = { events: {} }, chain = null, filter = "all", tokPage = 0, timer = null, paused = false, lastLive = null;
-const TOK = {}; // chain -> Map(lower address -> token)
-const loaded = {}; // chain -> promise
+let D = null, BASE = LOCAL, H = { events: {} }, chain = null, filter = "all", tokPage = 0, timer = null, paused = false, lastLive = null, barsAll = false;
+const TOK = {}; const loaded = {}; const fullDone = {};
 const C = (k) => D.chains.find((c) => c.key === k);
+const padOf = (key, id) => C(key)?.pads.find((p) => p.id === id);
 
 async function getJson(file) {
-  for (const b of [REMOTE, LOCAL]) {
+  for (const b of /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? [LOCAL] : [REMOTE, LOCAL]) { // local preview reads the local snapshot
     try {
       const c = new AbortController(); const t = setTimeout(() => c.abort(), 8000);
       const r = await fetch(b + file, { signal: c.signal }); clearTimeout(t);
@@ -263,20 +350,19 @@ function addTokens(key, list, fields) {
   const m = (TOK[key] ||= new Map());
   for (const a of list) { const t = Array.isArray(a) ? Object.fromEntries(fields.map((f, i) => [f, a[i]])) : a; t.chain = key; const k = t.token.toLowerCase(); m.set(k, { ...(m.get(k) || {}), ...t }); }
 }
-function loadChain(key) {
-  return loaded[key] ||= getJson(`tokens-${key}.json`).then(({ j }) => addTokens(key, j.tokens, j.fields)).catch(() => { TOK[key] ||= new Map(); });
-}
+const loadChain = (key) => loaded[key] ||= getJson(`tokens-${key}.json`).then(({ j }) => addTokens(key, j.tokens, j.fields)).catch(() => { TOK[key] ||= new Map(); });
 const keysIn = () => chain === "all" ? D.chains.map((c) => c.key) : [chain];
 const tokensIn = () => keysIn().flatMap((k) => [...(TOK[k]?.values() || [])]);
+const regTime = (key, id) => (H.events?.[key] || []).find((e) => e.pad === id && e.kind === "registered")?.time || 0;
 
 getJson("pads.json").then(async ({ j, base }) => {
   D = j; BASE = base;
   D.chains = D.chains.filter((c) => c.count !== undefined);
-  for (const c of D.chains) for (const p of c.pads) p.snap = { paused: p.paused, signer: p.signer, verified: p.verified };
-  getJson("history.json").then(({ j }) => { H = j; }).catch(() => {});
+  for (const c of D.chains) for (const p of c.pads) { p.chain = c.key; p.snap = { paused: p.paused, signer: p.signer }; }
+  getJson("history.json").then(({ j }) => { H = j; if (D) render(); }).catch(() => {});
   build();
   route();
-  await Promise.all(D.chains.filter((c) => c.tokens).map((c) => loadChain(c.key)));
+  await Promise.all(D.chains.map((c) => loadChain(c.key)));
   render();
   live();
 }).catch((e) => { $("snap").textContent = "Could not load data: " + e.message; });
@@ -284,8 +370,9 @@ getJson("pads.json").then(async ({ j, base }) => {
 function build() {
   $("snap").textContent = "Snapshot " + new Date(D.generated).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
   $("snapTime").textContent = new Date(D.generated).toLocaleString("en-US");
-  $("chains").innerHTML = D.chains.map((c) => `<a href="#${esc(c.key)}" data-c="${esc(c.key)}">${esc(c.label)}<small>${c.pads.length}</small></a>`).join("") + `<a href="#all" data-c="all">All chains<small>${D.chains.reduce((s, c) => s + c.pads.length, 0)}</small></a>`;
-  $("srcTable").innerHTML = D.chains.map((c) => `<tr><td>${esc(c.label)}</td><td>${c.id}</td><td><a class="addr" href="${esc(c.explorer)}/address/${esc(D.registry)}">${esc(short(D.registry))}</a></td><td><a class="addr" href="${esc(c.explorer)}/address/${esc(c.factory)}">${esc(short(c.factory))}</a></td><td>${c.settings ? `<a class="addr" href="${esc(c.explorer)}/address/${esc(c.settings)}">${esc(short(c.settings))}</a>` : "–"}</td><td><code>${esc(host(c.rpc))}</code></td></tr>`).join("");
+  $("chains").innerHTML = `<a href="#all" data-c="all">All chains <small>${D.chains.reduce((s, c) => s + c.pads.length, 0)}</small></a>` + D.chains.map((c) => `<a href="#${esc(c.key)}" data-c="${esc(c.key)}">${clogo(c.key)}${esc(c.label)} <small>${c.pads.length}</small></a>`).join("");
+  $("srcTable").innerHTML = D.chains.map((c) => `<tr><td><span class="tn">${clogo(c.key, "s")}${esc(c.label)}</span></td><td>${c.id}</td><td><a class="addr" href="${esc(c.explorer)}/address/${esc(D.registry)}">${esc(short(D.registry))}</a></td><td><a class="addr" href="${esc(c.explorer)}/address/${esc(c.factory)}">${esc(short(c.factory))}</a></td><td>${c.settings ? `<a class="addr" href="${esc(c.explorer)}/address/${esc(c.settings)}">${esc(short(c.settings))}</a>` : "–"}</td><td><code>${esc(host(c.rpc))}</code></td></tr>`).join("");
+  labelCells(document);
   const b = C("base");
   $("castEx").innerHTML = `<button class="copy" id="copyCast">Copy</button>` + esc([
     "R=https://base-rpc.publicnode.com", `REG=${D.registry}`,
@@ -307,19 +394,31 @@ function figs() {
   const live = D.chains.filter((c) => c.pads.length).length;
   $("headline").textContent = `${open} of ${pads.length} Bankr SDK launchpads are open to launch right now, across ${live} chains`;
   const day = Date.now() / 1000 - 86400;
-  $("figs").innerHTML = [
+  setHTML($("figs"), [
     [pads.length, "launchpads"], [open, "open now"], [nPaused, "paused", nPaused > 0], [pads.filter((p) => status(p) === "signed").length, "need operator signer"],
     [nf.format(toks.length), "tokens launched"], [nf.format(toks.filter((t) => t.time > day).length), "launched in 24 h"], [live, "chains with pads"],
-  ].map(([v, l, hot]) => `<div class="fig${hot ? " hot" : ""}"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
-  $("verTable").innerHTML = D.chains.map((c) => { const v = c.verify || {}; const n = TOK[c.key]?.size ?? c.tokens ?? 0; return `<tr><td>${esc(c.label)}</td><td class="n">${c.pads.length}</td><td class="n">${nf.format(n)}</td><td class="n">${v.api == null ? "–" : nf.format(v.api)}</td><td class="n ${v.notOnchain ? "bad" : "ok"}">${v.onchain == null ? "–" : nf.format(v.onchain)}${v.notOnchain ? ` (${v.notOnchain} not)` : ""}</td><td class="n">${nf.format(v.chainOnly || 0)}</td><td class="n">${nf.format(v.hidden || 0)}</td><td>${c.logsComplete ? '<span class="ok">complete</span>' : c.logBlock ? `scanned to block ${nf.format(c.logBlock)}` : "not yet"}</td></tr>`; }).join("");
+  ].map(([v, l, hot]) => `<div class="fig${hot ? " hot" : ""}"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join(""));
+  setHTML($("verTable"), D.chains.map((c) => { const v = c.verify || {}; const n = TOK[c.key]?.size ?? c.tokens ?? 0; return `<tr><td><span class="tn">${clogo(c.key, "s")}${esc(c.label)}</span></td><td class="n">${c.pads.length}</td><td class="n">${nf.format(n)}</td><td class="n">${v.api == null ? "–" : nf.format(v.api)}</td><td class="n ${v.notOnchain ? "bad" : "ok"}">${v.onchain == null ? "–" : nf.format(v.onchain)}${v.notOnchain ? ` (${v.notOnchain} not)` : ""}</td><td class="n">${nf.format(v.chainOnly || 0)}</td><td class="n">${nf.format(v.hidden || 0)}</td><td>${c.logsComplete ? '<span class="ok">complete</span>' : c.logBlock ? `scanned to block ${nf.format(c.logBlock)}` : "not yet"}</td></tr>`; }).join(""));
 }
 
+// Routes: #all, #base, #base-pad-23 (opens that pad), or an in-page anchor.
 function route() {
   const h = location.hash.slice(1);
-  if (chain && h && !D.chains.some((c) => c.key === h) && h !== "all") return; // in-page anchor
+  const pm = /^([a-z]+)-pad-(\d+)$/.exec(h);
+  if (pm && D.chains.some((c) => c.key === pm[1])) {
+    if (chain !== pm[1]) { chain = pm[1]; afterChain(); }
+    openPad(pm[1] + ":" + pm[2], false);
+    return;
+  }
+  if (chain && h && !D.chains.some((c) => c.key === h) && h !== "all") return;
   chain = D.chains.some((c) => c.key === h) || h === "all" ? h : "base";
+  afterChain();
+}
+function afterChain() {
   for (const a of document.querySelectorAll("#chains a")) a.dataset.c === chain ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
-  tokPage = 0;
+  tokPage = 0; barsAll = false;
+  const pads = (chain === "all" ? D.chains : [C(chain)]).flatMap((c) => c.pads);
+  $("tokPad").innerHTML = `<option value="">All launchpads</option>` + pads.map((p) => `<option value="${esc(p.chain)}:${p.id}">${chain === "all" ? esc(C(p.chain).label) + " · " : ""}#${p.id} ${esc(realName(p) || "")}</option>`).join("");
   render();
   if (lastLive && keysIn().some((k) => !fullDone[k])) live(true);
 }
@@ -330,74 +429,93 @@ function render() {
   figs();
   const cs = chain === "all" ? D.chains : [C(chain)];
   const label = chain === "all" ? "all chains" : C(chain).label;
-  const pads = cs.flatMap((c) => c.pads.map((p) => Object.assign(p, { chain: c.key })));
+  const pads = cs.flatMap((c) => c.pads);
   const visible = tokensIn().filter((t) => !t.hidden);
   const count = {}; for (const t of visible) { const k = t.chain + ":" + t.pad; count[k] = (count[k] || 0) + 1; }
   const n = (p) => count[p.chain + ":" + p.id] || 0;
   const rows = pads.map((p) => ({ p, n: n(p) })).sort((a, b) => b.n - a.n || a.p.id - b.p.id);
   const max = Math.max(1, ...rows.map((r) => r.n));
+  const LIMIT = 10;
   $("barsTitle").textContent = `Launches per pad on ${label}`;
   $("barsSub").textContent = rows.length ? "Select a pad to see its settings, history and tokens." : "No launchpads registered on this chain yet.";
-  $("bars").innerHTML = rows.slice(0, 30).map(({ p, n }) => `<button class="bar ${status(p)}" data-k="${esc(p.chain)}:${p.id}" title="${esc(padName(p))}"><span>${chain === "all" ? esc(C(p.chain).label.split(" ")[0]) + " " : ""}#${p.id} ${esc(padName(p))}</span><i style="width:${Math.max(1.5, (n / max) * 100)}%"></i><em>${nf.format(n)}</em></button>`).join("") + (rows.length > 30 ? `<p class="note">Top 30 of ${rows.length} pads.</p>` : "");
+  setHTML($("bars"), rows.slice(0, barsAll ? rows.length : LIMIT).map(({ p, n }) => `<button class="bar ${status(p)}" data-k="${esc(p.chain)}:${p.id}" title="${esc(padName(p))}"><span>${chain === "all" ? clogo(p.chain, "s") : ""}#${p.id}${realName(p) ? " " + esc(realName(p)) : ""}</span><i style="width:${Math.max(1.5, (n / max) * 100)}%"></i><em>${nf.format(n)}</em></button>`).join(""));
+  $("barsMore").hidden = rows.length <= LIMIT;
+  $("barsMore").textContent = barsAll ? "Show top 10" : `Show all ${rows.length} pads`;
   const newest = [...visible].sort((a, b) => (b.time || 0) - (a.time || 0)).slice(0, 8);
   $("latestSub").textContent = `${nf.format(visible.length)} tokens on ${label}. Live from the Bankr API.`;
-  $("latest").innerHTML = newest.map((t) => `<li class="${t.fresh ? "new" : ""}">${ico(t)}<span><b>${esc(t.symbol || "?")}</b> <span class="note">${esc(t.name || "")}</span><br><span class="note">${esc(C(t.chain).label)} · ${esc(padName(C(t.chain).pads.find((p) => p.id === t.pad) || { id: t.pad }))}</span></span><span class="note">${esc(ago(t.time))}</span></li>`).join("") || `<li class="note">No launches yet.</li>`;
+  setHTML($("latest"), newest.map((t) => { const p = padOf(t.chain, t.pad) || { id: t.pad, chain: t.chain }; return `<li class="${t.fresh ? "new" : ""}">${ico(t)}<span><b>${esc(t.symbol || "?")}</b> <span class="note">${esc(t.name || "")}</span><br><button class="padlink note" data-k="${esc(t.chain)}:${t.pad}">${clogo(t.chain, "s")}<span>#${t.pad}${realName(p) ? " " + esc(realName(p)) : ""}</span></button></span><span class="note">${esc(ago(t.time))}</span></li>`; }).join("") || `<li class="note">No launches yet.</li>`);
   for (const t of newest) t.fresh = false;
   renderPads(pads, n);
   renderToks();
 }
 
 function socials(p) { return Object.entries(p.meta?.social || {}).map(([k, v]) => `<a href="${esc(safeUrl(v))}">${esc(k[0].toUpperCase() + k.slice(1))}</a>`).join(""); }
-function plogo(p) { return p.logo ? `<img class="plogo" alt="" src="${esc((BASE === REMOTE ? LOGO_CDN : LOCAL) + p.logo)}" data-local="${esc(LOCAL + p.logo)}">` : `<span class="plogo">${esc((padName(p).match(/[A-Za-z0-9]/) || ["#"])[0].toUpperCase())}</span>`; }
+function plogo(p) {
+  const badge = clogo(p.chain);
+  if (p.logo && !isBankrAppLogo(p)) { const remote = /^https:\/\//.test(p.logo); return `<span class="lw"><img class="plogo" alt="" decoding="async" referrerpolicy="no-referrer" src="${esc(remote ? p.logo : (BASE === REMOTE ? LOGO_CDN : LOCAL) + p.logo)}" data-local="${remote ? "" : esc(LOCAL + p.logo)}">${badge}</span>`; }
+  const t = realName(p) ? (realName(p).match(/[A-Za-z0-9]/) || ["#"])[0].toUpperCase() : "#" + p.id;
+  return `<span class="lw"><span class="plogo" style="background:hsl(${hue(p.chain + p.id)} 45% 45%)">${esc(t)}</span>${badge}</span>`;
+}
 function renderPads(pads, n) {
   const q = $("padq").value.trim().toLowerCase();
-  const list = pads.filter((p) => (filter === "all" || (filter === "verified" ? p.verified : status(p) === filter)) && (!q || [padName(p), p.operator, p.uri, "#" + p.id, p.meta?.website].join(" ").toLowerCase().includes(q)));
+  const quote = $("padQuote").value;
+  let list = pads.filter((p) =>
+    (filter === "all" || status(p) === filter) &&
+    (!$("fVerified").checked || p.verified) && (!$("fDevbuy").checked || !p.noDevBuy) &&
+    (!$("fSite").checked || p.meta?.website) && (!$("fVanity").checked || p.vanity) &&
+    (!quote || p[quote]) &&
+    (!q || [padName(p), p.operator, p.uri, "#" + p.id, p.meta?.website].join(" ").toLowerCase().includes(q)));
+  const s = $("padSort").value;
+  list = list.sort(s === "fee" ? (a, b) => (a.knobs?.steady?.[2] ?? 1e9) - (b.knobs?.steady?.[2] ?? 1e9) : s === "newest" ? (a, b) => regTime(b.chain, b.id) - regTime(a.chain, a.id) || b.id - a.id : s === "id" ? (a, b) => a.chain.localeCompare(b.chain) || a.id - b.id : (a, b) => n(b) - n(a) || a.id - b.id);
   $("padsTitle").textContent = `Launchpads (${list.length})`;
-  $("pads").innerHTML = list.map((p) => {
-    const s = status(p), k = p.knobs || {}, c = C(p.chain);
+  setHTML($("padList"), list.map((p) => {
+    const st = status(p), k = p.knobs || {}, c = C(p.chain), name = realName(p);
     const tags = [
-      p.weth ? `<span class="tag">${esc(c.quoteLabel)} quote</span>` : "", p.usdc ? `<span class="tag">USDC quote</span>` : "",
-      p.vanity ? `<span class="tag">token ends …${esc(p.vanity)}</span>` : "", p.noDevBuy ? `<span class="tag warn">no dev buy</span>` : "",
+      p.weth ? qtag(c.quoteLabel) : "", p.usdc ? qtag("USDC") : "",
+      p.vanity ? `<span class="tag">address ends …${esc(p.vanity)}</span>` : "", p.noDevBuy ? `<span class="tag warn">no dev buy</span>` : "",
       p.verified ? `<span class="tag good">verified by Bankr</span>` : "",
     ].join("");
     const changed = p.paused !== p.snap.paused || p.signer !== p.snap.signer;
-    return `<article class="pad ${s}">
-      <div class="ph"><div class="pt">${plogo(p)}<div><span class="no">${chain === "all" ? esc(c.label) + " · " : ""}Pad #${p.id}</span><h3>${esc(padName(p))}</h3></div></div><div class="chips"><span class="chip ${s}">${LABEL[s]}</span>${changed ? `<span class="chip paused">changed live</span>` : ""}</div></div>
+    return `<article class="pad ${st}">
+      <div class="ph"><div class="pt">${plogo(p)}<div><span class="no">${esc(c.label)} · Pad #${p.id}</span>${name ? `<h3>${esc(name)}</h3>` : `<h3 class="unnamed">No name published</h3>`}</div></div><div class="chips"><span class="chip ${st}">${LABEL[st]}</span>${changed ? `<span class="chip paused">changed live</span>` : ""}</div></div>
+      ${p.id === 0 ? `<p class="note-pad">Bankr's own pad (id 0), used for launches made through Bankr itself.</p>` : ""}
       ${p.meta?.website || Object.keys(p.meta?.social || {}).length ? `<div class="links">${p.meta?.website ? `<a href="${esc(safeUrl(p.meta.website))}">${esc(host(p.meta.website))}</a>` : ""}${socials(p)}</div>` : ""}
       <dl>
-        <div><dt>Steady fee</dt><dd>${pct(k.steady?.[2])}</dd></div>
-        <div><dt>Fee range</dt><dd>${k.steady ? pct(k.steady[0]) + "–" + pct(k.steady[1]) : "–"}</dd></div>
-        <div><dt>Start fee / decay</dt><dd>${pct(k.start?.[2])} / ${k.decay?.[2] ?? "–"}s</dd></div>
-        <div><dt>Start mcap</dt><dd>${usd(k.mcap?.[2])}</dd></div>
-        <div><dt>Max vest</dt><dd>${bps(k.vest?.[1])}</dd></div>
+        <div><dt><abbr title="Trading fee on every buy and sell once the launch fee has worn off">Steady fee</abbr></dt><dd>${pct(k.steady?.[2])}</dd></div>
+        <div><dt><abbr title="Lowest and highest steady fee this pad allows">Fee range</abbr></dt><dd>${k.steady ? pct(k.steady[0]) + "–" + pct(k.steady[1]) : "–"}</dd></div>
+        <div><dt><abbr title="Higher fee at launch against snipers, falling to the steady fee over this many seconds">Start fee / decay</abbr></dt><dd>${pct(k.start?.[2])} / ${k.decay?.[2] ?? "–"}s</dd></div>
+        <div><dt><abbr title="Market cap a new token starts at">Start mcap</abbr></dt><dd>${usd(k.mcap?.[2])}</dd></div>
+        <div><dt><abbr title="Largest share of supply a creator can lock for themselves">Max vest</abbr></dt><dd>${bps(k.vest?.[1])}</dd></div>
         <div><dt>Tokens</dt><dd>${nf.format(n(p))}</dd></div>
       </dl>
       <div class="tags">${tags}</div>
       <div class="pf"><span>Operator <a class="addr" href="${esc(c.explorer)}/address/${esc(p.operator)}">${esc(short(p.operator))}</a></span><button class="btn" data-k="${esc(p.chain)}:${p.id}">Details, history, tokens</button></div>
     </article>`;
-  }).join("") || `<p class="empty">No pads match.</p>`;
+  }).join("") || `<p class="empty">No pads match these filters.</p>`);
 }
 
 function tokRow(t, showPad = true) {
-  const c = C(t.chain);
+  const c = C(t.chain); const p = padOf(t.chain, t.pad) || { id: t.pad, chain: t.chain };
   const dex = c.dex ? `<a href="https://dexscreener.com/${esc(c.dex)}/${esc(t.token)}">Chart</a> · ` : "";
-  const flags = (t.hidden ? ` <span class="tag warn">hidden by Bankr</span>` : "") + (t.onchain ? "" : ` <span class="tag">not verified yet</span>`);
-  return `<tr><td><div class="tn">${ico(t)}<span><b>${esc(t.symbol || "?")}</b>${flags}<br><span class="note">${esc(t.name || "")}</span></span></div></td>${showPad ? `<td>${chain === "all" ? esc(c.label) + " " : ""}#${t.pad}</td>` : ""}<td class="n">${usd(t.mc)}</td><td class="n">${usd(t.vol)}</td><td><code title="Launcher ${esc(t.launcher)}">${esc(short(t.token))}</code></td><td>${esc(ago(t.time))}</td><td>${dex}<a href="${esc(c.explorer)}/token/${esc(t.token)}">Explorer</a></td></tr>`;
+  const isNew = !t.onchain && t.time && Date.now() / 1000 - t.time < 7200;
+  const flags = (t.hidden ? ` <span class="tag warn">hidden by Bankr</span>` : "") + (isNew ? ` <span class="tag new">new</span>` : "");
+  return `<tr><td><div class="tn">${ico(t)}<span><b>${esc(t.symbol || "?")}</b>${flags}<br><span class="note">${esc(t.name || "")}</span></span></div></td>${showPad ? `<td><button class="padlink" data-k="${esc(t.chain)}:${t.pad}">${clogo(t.chain, "s")}<span>#${t.pad}${realName(p) ? " " + esc(realName(p)) : ""}</span></button></td>` : ""}<td class="n">${usd(t.mc)}</td><td class="n">${usd(t.vol)}</td><td><code title="Launcher ${esc(t.launcher)}">${esc(short(t.token))}</code>${copyBtn(t.token)}</td><td>${esc(ago(t.time))}</td><td>${dex}<a href="${esc(c.explorer)}/token/${esc(t.token)}">Explorer</a></td></tr>`;
 }
 const PAGE = 50;
-function sorted(list) {
-  const s = $("sort").value;
-  return list.sort(s === "time" ? (a, b) => (b.time || 0) - (a.time || 0) : (a, b) => (b[s] || 0) - (a[s] || 0));
+function tokFiltered() {
+  const q = $("tokq").value.trim().toLowerCase();
+  const pad = $("tokPad").value; const since = +$("tokTime").value;
+  const now = Date.now() / 1000;
+  return tokensIn().filter((t) => ($("showHidden").checked || !t.hidden) && (!pad || t.chain + ":" + t.pad === pad) && (!since || (t.time && now - t.time <= since)) && (!$("hasMc").checked || t.mc) && (!q || [t.name, t.symbol, t.token, t.launcher].join(" ").toLowerCase().includes(q)));
 }
 function renderToks() {
-  const q = $("tokq").value.trim().toLowerCase();
-  const all = tokensIn().filter((t) => $("showHidden").checked || !t.hidden);
-  const list = sorted(q ? all.filter((t) => [t.name, t.symbol, t.token, t.launcher].join(" ").toLowerCase().includes(q)) : all);
+  const s = $("sort").value;
+  const list = tokFiltered().sort(s === "time" ? (a, b) => (b.time || 0) - (a.time || 0) : (a, b) => (b[s] || 0) - (a[s] || 0));
   const pages = Math.max(1, Math.ceil(list.length / PAGE));
   tokPage = Math.min(tokPage, pages - 1);
   const hidden = tokensIn().filter((t) => t.hidden).length;
   $("tokTitle").textContent = `Tokens (${nf.format(list.length)})`;
-  $("toks").innerHTML = list.slice(tokPage * PAGE, tokPage * PAGE + PAGE).map((t) => tokRow(t)).join("") || `<tr><td colspan="7" class="empty">No tokens match.${hidden && !$("showHidden").checked ? ` ${hidden} hidden by Bankr are not shown.` : ""}</td></tr>`;
+  setHTML($("toks"), list.slice(tokPage * PAGE, tokPage * PAGE + PAGE).map((t) => tokRow(t)).join("") || `<tr><td colspan="7" class="empty">No tokens match these filters.${hidden && !$("showHidden").checked ? ` ${hidden} hidden by Bankr are not shown.` : ""}</td></tr>`);
   $("pageinfo").textContent = list.length ? `${nf.format(tokPage * PAGE + 1)}–${nf.format(Math.min(list.length, tokPage * PAGE + PAGE))} of ${nf.format(list.length)}` : "";
   $("prev").disabled = tokPage === 0; $("next").disabled = tokPage >= pages - 1;
 }
@@ -411,16 +529,18 @@ const EVTXT = {
   operator: (e) => `Operator transferred to <span class="addr">${esc(short(e.value))}</span>`,
   vanity: (e) => e.value ? `Vanity suffix set: …${esc(e.value)}` : "Vanity suffix removed",
 };
-function openPad(key) {
-  const [ck, id] = key.split(":"); const c = C(ck); const p = c.pads.find((x) => x.id === +id); if (!p) return;
+function openPad(key, push = true) {
+  const [ck, id] = key.split(":"); const c = C(ck); const p = c?.pads.find((x) => x.id === +id); if (!p) return;
+  if (push) history.replaceState(null, "", `#${ck}-pad-${p.id}`);
   const s = status(p), k = p.knobs || {};
   const toks = [...(TOK[ck]?.values() || [])].filter((t) => t.pad === p.id && ($("showHidden").checked || !t.hidden)).sort((a, b) => (b.time || 0) - (a.time || 0));
   const ev = (H.events?.[ck] || []).filter((e) => e.pad === p.id);
   const range = (v, f) => v ? `${f(v[0])} – ${f(v[1])}` : "–";
-  $("dlgChain").textContent = `${c.label} · Pad #${p.id} · ${LABEL[s]}${p.verified ? " · Verified by Bankr" : ""}`;
-  $("dlgTitle").textContent = padName(p);
+  $("dlgChain").innerHTML = `${clogo(ck, "s")}${esc(c.label)} · Pad #${p.id} · ${LABEL[s]}${p.verified ? " · Verified by Bankr" : ""}`;
+  $("dlgTitle").textContent = realName(p) || `Pad #${p.id}`;
   $("dlgBody").innerHTML = `
     <div class="pt">${plogo(p)}<div class="links">${p.meta?.website ? `<a href="${esc(safeUrl(p.meta.website))}">${esc(host(p.meta.website))}</a>` : '<span class="note">No website in the pad metadata</span>'}${socials(p)}</div></div>
+    ${p.id === 0 ? `<p class="note">Bankr's own pad (id 0), used for launches made through Bankr itself.</p>` : ""}
     ${p.meta?.description ? `<p>${esc(p.meta.description)}</p>` : ""}
     <dl>
       <div><dt>Status (live)</dt><dd>${LABEL[s]}</dd></div>
@@ -428,8 +548,8 @@ function openPad(key) {
       <div><dt>Steady fee allowed</dt><dd>${range(k.steady, pct)}</dd></div>
       <div><dt>Start fee (default / max)</dt><dd>${pct(k.start?.[2])} / ${pct(k.start?.[1])}</dd></div>
       <div><dt>Fee decay (default / max)</dt><dd>${k.decay?.[2] ?? "–"}s / ${k.decay?.[1] ?? "–"}s</dd></div>
-      <div><dt>Holders share</dt><dd>${bps(k.holders?.[2])}</dd></div>
-      <div><dt>Auto-LP share</dt><dd>${bps(k.autoLp?.[2])}</dd></div>
+      <div><dt><abbr title="Share of fees paid to token holders">Holders share</abbr></dt><dd>${bps(k.holders?.[2])}</dd></div>
+      <div><dt><abbr title="Share of fees added back to liquidity">Auto-LP share</abbr></dt><dd>${bps(k.autoLp?.[2])}</dd></div>
       <div><dt>Creator vest (default / max)</dt><dd>${bps(k.vest?.[2])} / ${bps(k.vest?.[1])}</dd></div>
       <div><dt>Start mcap (default)</dt><dd>${usd(k.mcap?.[2])}</dd></div>
       <div><dt>Start mcap allowed</dt><dd>${range(k.mcap, usd)}</dd></div>
@@ -437,15 +557,16 @@ function openPad(key) {
       <div><dt>Quote tokens</dt><dd>${[p.weth ? c.quoteLabel : "", p.usdc ? "USDC" : ""].filter(Boolean).join(", ") || "none listed"}</dd></div>
       <div><dt>Vanity suffix</dt><dd>${p.vanity ? "…" + esc(p.vanity) : "none"}</dd></div>
       <div><dt>Dev buy</dt><dd>${p.noDevBuy ? "rejected" : "allowed"}</dd></div>
-      <div><dt>Operator</dt><dd><a class="addr" href="${esc(c.explorer)}/address/${esc(p.operator)}">${esc(short(p.operator))}</a></dd></div>
-      <div><dt>Signer</dt><dd>${p.signer ? `<a class="addr" href="${esc(c.explorer)}/address/${esc(p.signer)}">${esc(short(p.signer))}</a>` : "none"}</dd></div>
+      <div><dt>Operator</dt><dd><a class="addr" href="${esc(c.explorer)}/address/${esc(p.operator)}">${esc(short(p.operator))}</a>${copyBtn(p.operator)}</dd></div>
+      <div><dt>Signer</dt><dd>${p.signer ? `<a class="addr" href="${esc(c.explorer)}/address/${esc(p.signer)}">${esc(short(p.signer))}</a>${copyBtn(p.signer)}` : "none"}</dd></div>
     </dl>
-    <p class="note">Metadata URI: ${p.uri ? (/^https?:/.test(p.uri) ? `<a href="${esc(p.uri)}">${esc(p.uri)}</a>` : `<code>${esc(p.uri.length > 90 ? p.uri.slice(0, 90) + "…" : p.uri)}</code>`) : "empty"}${p.meta?.kind ? " · read as " + esc(p.meta.kind) : ""}</p>
+    <p class="note">Metadata URI: ${p.uri ? (/^https?:/.test(p.uri) ? `<a href="${esc(p.uri)}">${esc(p.uri)}</a>` : `<code>${esc(p.uri.length > 90 ? p.uri.slice(0, 90) + "…" : p.uri)}</code>`) : "empty"}${p.meta?.kind ? " · read as " + esc(p.meta.kind) : ""} · Link to this pad: <code>#${esc(ck)}-pad-${p.id}</code></p>
     <h3>History</h3>
-    ${ev.length ? `<ul class="tl">${ev.slice(0, 60).map((e) => `<li class="${e.kind === "paused" && e.value ? "paused" : e.kind === "signer" ? "signer" : ""}">${(EVTXT[e.kind] || (() => esc(e.kind)))(e).replaceAll("{x}", esc(c.explorer))}<br><span class="note">${esc(when(e.time))} · <a href="${esc(c.explorer)}/tx/${esc(e.tx)}">transaction</a></span></li>`).join("")}</ul>` : `<p class="empty">${c.logBlock ? "No registry events recorded for this pad yet." : "History for this chain is still being collected."}</p>`}
+    ${ev.length ? `<ul class="tl">${ev.slice(0, 60).map((e) => `<li class="${e.kind === "paused" && e.value ? "paused" : e.kind === "signer" ? "signer" : ""}">${(EVTXT[e.kind] || (() => esc(e.kind)))(e).replaceAll("{x}", esc(c.explorer))}<br><span class="note">${esc(when(e.time))} · <a href="${esc(c.explorer)}/tx/${esc(e.tx)}">transaction</a></span></li>`).join("")}</ul>` : `<p class="empty">${c.logsComplete ? "No registry events recorded for this pad." : "History for this chain is still being collected."}</p>`}
     <h3>Tokens launched (${nf.format(toks.length)})</h3>
-    ${toks.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Token</th><th class="n">Market cap</th><th class="n">24h volume</th><th>Address</th><th>Launched</th><th>Links</th></tr></thead><tbody>${toks.slice(0, 100).map((t) => tokRow(t, false)).join("")}</tbody></table></div>${toks.length > 100 ? `<p class="note">Newest 100 of ${nf.format(toks.length)}. Search the full list under Tokens.</p>` : ""}` : `<p class="empty">No tokens launched on this pad yet.</p>`}`;
-  $("dlg").showModal();
+    ${toks.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Token</th><th class="n">Market cap</th><th class="n">24h volume</th><th>Address</th><th>Launched</th><th>Links</th></tr></thead><tbody>${toks.slice(0, 100).map((t) => tokRow(t, false)).join("")}</tbody></table></div>${toks.length > 100 ? `<p class="note">Newest 100 of ${nf.format(toks.length)}. <button class="linkbtn" data-tokpad="${esc(ck)}:${p.id}">See all in the Tokens table</button></p>` : ""}` : `<p class="empty">No tokens launched on this pad yet.</p>`}`;
+  labelCells($("dlgBody"));
+  if (!$("dlg").open) $("dlg").showModal();
 }
 
 // ── live data ──
@@ -464,11 +585,10 @@ async function liveStatus(c) {
     p.paused = BigInt("0x" + w[3]) === 1n; p.signer = /^0x0{40}$/.test(sg) ? null : sg; p.verified = BigInt("0x" + w[4]) === 1n;
   }
 }
-const apiName = (c) => c.api || c.key;
 async function liveLaunches(c, all) {
   let cursor = null, pages = 0, added = 0;
   do {
-    const r = await fetch(`${API}/launches?chain=${apiName(c)}&visibility=all&limit=100${cursor ? "&cursor=" + encodeURIComponent(cursor) : ""}`);
+    const r = await fetch(`${API}/launches?chain=${c.api || c.key}&visibility=all&limit=100${cursor ? "&cursor=" + encodeURIComponent(cursor) : ""}`);
     if (!r.ok) throw new Error("API " + r.status);
     const j = await r.json();
     const m = (TOK[c.key] ||= new Map());
@@ -476,24 +596,22 @@ async function liveLaunches(c, all) {
       if (a.provider !== "bankr_v4" || a.launchpadId == null) continue;
       const k = a.tokenAddress.toLowerCase(); const old = m.get(k);
       if (!old) added++;
-      m.set(k, { ...(old || { img: null, onchain: 0 }), chain: c.key, token: a.tokenAddress, launcher: a.launcher, pad: Number(a.launchpadId), time: Math.floor(Date.parse(a.deployedAt) / 1000) || old?.time, name: a.name ?? old?.name, symbol: a.symbol ?? old?.symbol, hidden: a.hidden ? 1 : 0, mc: a.market?.marketCapUsd ?? old?.mc ?? null, vol: a.market?.volume24hUsd ?? old?.vol ?? null, fresh: !old && !!lastLive });
+      m.set(k, { ...(old || { img: null, onchain: 0 }), ...(!old?.img && /^(https|ipfs):/.test(a.imageUrl || "") ? { img: a.imageUrl } : {}), chain: c.key, token: a.tokenAddress, launcher: a.launcher, pad: Number(a.launchpadId), time: Math.floor(Date.parse(a.deployedAt) / 1000) || old?.time, name: a.name ?? old?.name, symbol: a.symbol ?? old?.symbol, hidden: a.hidden ? 1 : 0, mc: a.market?.marketCapUsd ?? old?.mc ?? null, vol: a.market?.volume24hUsd ?? old?.vol ?? null, fresh: !old && !!lastLive });
     }
     cursor = j.nextCursor; pages++;
   } while (all && cursor && pages < 60);
   return added;
 }
-const fullDone = {};
 async function live(force) {
   clearTimeout(timer);
   if (!D) return;
   if (!force && (paused || document.hidden)) { timer = setTimeout(live, EVERY); return; }
   $("dot").classList.remove("on"); $("liveTxt").textContent = "Refreshing live data…";
-  const keys = keysIn(); let ok = 0, bad = [], added = 0;
+  const keys = keysIn(); let ok = 0, added = 0; const bad = [];
   await Promise.all(D.chains.map(async (c) => {
-    const want = keys.includes(c.key);
     try {
       await liveStatus(c);
-      if (want) { await loadChain(c.key); added += await liveLaunches(c, !fullDone[c.key]); fullDone[c.key] = true; }
+      if (keys.includes(c.key)) { await loadChain(c.key); added += await liveLaunches(c, !fullDone[c.key]); fullDone[c.key] = true; }
       ok++;
     } catch { bad.push(c.label); }
   }));
@@ -509,18 +627,27 @@ $("liveBtn").addEventListener("click", () => { if (!lastLive || Date.now() - las
 $("pauseBtn").addEventListener("click", (e) => { paused = !paused; e.target.setAttribute("aria-pressed", paused); e.target.textContent = paused ? "Resume auto-refresh" : "Pause auto-refresh"; if (!paused) live(true); });
 
 // ── events ──
-document.addEventListener("error", (e) => { const t = e.target; if (t.tagName === "IMG" && t.classList.contains("plogo")) { if (t.dataset.local && !t.src.endsWith(t.dataset.local)) { const l = t.dataset.local; t.dataset.local = ""; t.src = l; } else { const s = document.createElement("span"); s.className = "plogo"; s.textContent = "#"; t.replaceWith(s); } return; } if (t.tagName === "IMG" && t.classList.contains("ico") && !t.dataset.tried) { t.dataset.tried = 1; const m = t.src.match(/\/ipfs\/(.+)$/); if (m && !t.src.includes("dweb.link")) { t.src = "https://dweb.link/ipfs/" + m[1]; } else { const s = document.createElement("span"); s.className = "ico"; s.textContent = t.dataset.fb || "?"; t.replaceWith(s); } } else if (t.tagName === "IMG" && t.classList.contains("ico") && t.dataset.tried) { const s = document.createElement("span"); s.className = "ico"; s.textContent = t.dataset.fb || "?"; t.replaceWith(s); } }, true);
-document.addEventListener("click", (e) => {
+const fallbackIco = (t) => { const s = document.createElement("span"); s.className = "ico"; s.textContent = t.dataset.fb || "?"; t.replaceWith(s); };
+document.addEventListener("error", (e) => {
+  const t = e.target; if (t.tagName !== "IMG") return;
+  if (t.classList.contains("plogo")) { if (t.dataset.local && !t.src.endsWith(t.dataset.local)) { const l = t.dataset.local; t.dataset.local = ""; t.src = l; } else t.style.visibility = "hidden"; return; }
+  if (t.classList.contains("ico")) { const m = t.src.match(/\/ipfs\/(.+)$/); if (m && !t.dataset.tried) { t.dataset.tried = 1; t.src = IPFS_GW[1] + m[1]; } else fallbackIco(t); }
+}, true);
+document.addEventListener("click", async (e) => {
+  const cp = e.target.closest("[data-copy]"); if (cp) { try { await navigator.clipboard.writeText(cp.dataset.copy); cp.textContent = "Copied"; } catch { cp.textContent = "Failed"; } setTimeout(() => { cp.textContent = "Copy"; }, 1500); return; }
+  const tp = e.target.closest("[data-tokpad]"); if (tp) { $("dlg").close(); $("tokPad").value = tp.dataset.tokpad; tokPage = 0; renderToks(); document.getElementById("tokens").scrollIntoView(); return; }
   const b = e.target.closest("[data-k]"); if (b) { openPad(b.dataset.k); return; }
   const f = e.target.closest("#seg button");
   if (f) { filter = f.dataset.f; for (const x of document.querySelectorAll("#seg button")) x.setAttribute("aria-pressed", x === f); render(); }
 });
+$("barsMore").addEventListener("click", () => { barsAll = !barsAll; render(); });
 $("dlgClose").addEventListener("click", () => $("dlg").close());
 $("dlg").addEventListener("click", (e) => { if (e.target === $("dlg")) $("dlg").close(); });
-$("padq").addEventListener("input", () => render());
-for (const id of ["tokq", "sort", "showHidden"]) $(id).addEventListener("input", () => { tokPage = 0; renderToks(); });
-$("prev").addEventListener("click", () => { tokPage--; renderToks(); });
-$("next").addEventListener("click", () => { tokPage++; renderToks(); });
+$("dlg").addEventListener("close", () => { if (/-pad-\d+$/.test(location.hash)) history.replaceState(null, "", "#" + chain); });
+for (const id of ["padq", "padSort", "padQuote", "fVerified", "fDevbuy", "fSite", "fVanity"]) $(id).addEventListener("input", () => render());
+for (const id of ["tokq", "sort", "showHidden", "tokPad", "tokTime", "hasMc"]) $(id).addEventListener("input", () => { tokPage = 0; renderToks(); });
+$("prev").addEventListener("click", () => { tokPage--; renderToks(); document.getElementById("tokens").scrollIntoView(); });
+$("next").addEventListener("click", () => { tokPage++; renderToks(); document.getElementById("tokens").scrollIntoView(); });
 }
 </script>
 </body>

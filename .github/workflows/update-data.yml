@@ -28,7 +28,10 @@ jobs:
           mkdir -p out
           if git fetch --depth=1 origin data; then git --work-tree=out checkout origin/data -- . ; fi
       - name: Collect
-        run: node scripts/collect.mjs --out out
+        run: |
+          # once a day (the 00:07 UTC run), retry token logos that came back empty
+          if [ "$(date -u +%H)" = "00" ]; then export REFETCH_EMPTY_IMG=1; fi
+          node scripts/collect.mjs --out out
       - name: Publish to the data branch
         run: |
           cd out

@@ -30,7 +30,7 @@ const T0 = Date.now();
 const REGISTRY = "0x893Bfef8dD523e9cf28f91498eE305Cbeb37ac80";
 const MULTICALL = "0xcA11bde05977b3631167028862bE2a173976CA11";
 const API = "https://api.bankr.bot";
-const IPFS = ["https://ipfs.io/ipfs/", "https://dweb.link/ipfs/", "https://w3s.link/ipfs/"];
+const IPFS = ["https://ipfs.filebase.io/ipfs/", "https://gateway.pinata.cloud/ipfs/"]; // ipfs.io and dweb.link now answer 429 "service worker gateway only"
 
 // Contract addresses from https://docs.bankr.bot/token-launching/launch-sdk/chains
 const CHAINS = {
@@ -76,6 +76,7 @@ const CHAINS = {
 };
 // Pads known (from failed launches) to reject a dev buy: NotAllowedByLaunchpad(1). The only hand-kept field.
 const NO_DEV_BUY = { base: [10, 15, 23], robinhood: [8] };
+const META_VERSION = 4; // bump to re-read every pad's metadata after a parsing change
 const KNOBS = { 0: "steady", 1: "start", 2: "decay", 4: "holders", 5: "autoLp", 7: "vest", 18: "mcap", 19: "metaBytes" };
 
 // Selectors and topics (keccak of the signatures, precomputed).
@@ -200,14 +201,26 @@ async function padMeta(uri) {
   const social = {};
   for (const k of ["twitter", "x", "telegram", "discord", "github", "farcaster"]) if (typeof j[k] === "string" && /^https?:/.test(j[k])) social[k] = j[k];
   if (j.links && typeof j.links === "object") for (const [k, v] of Object.entries(j.links)) if (typeof v === "string" && /^https?:/.test(v)) social[k] = v;
-  const website = j.website || j.external_url || j.url || (kind === "website" ? uri : null);
-  const image = j.image || j.logo || j.icon || null;
+  const website = j.website || j.external_url || j.url || (kind === "website" ? uri : null) || (/^https:\/\//.test(uri) ? new URL(uri).origin : null); // a JSON hosted on the pad's own domain
+  let image = j.image || j.logo || j.icon || null;
+  // An app hosted on bankr.bot (bankr.bot/u/<wallet>/apps/<slug>) carries Bankr's page title: name it after the app instead.
+  const app = /^https?:\/\/(www\.)?bankr\.bot\/u\/[^/]+\/apps\/([^/?#]+)/i.exec(website || uri || "");
+  if (app && (!j.name || /^bankr$/i.test(String(j.name).trim()))) { j.name = app[2].split(/[-_]/).map((w) => w.toUpperCase() === "OK" ? "OK" : w[0].toUpperCase() + w.slice(1)).join(" "); kind = "bankr.bot app page"; if (kind === "bankr.bot app page" && /bankr\.bot/i.test(String(image || ""))) image = null; } // Bankr's own icon is not the app's logo
+  if (!image && website && kind !== "website" && kind !== "bankr.bot app page") image = await siteIcon(website);
   return {
     kind, name: typeof j.name === "string" ? j.name.slice(0, 60) : null,
     description: typeof j.description === "string" ? j.description.slice(0, 400) : null,
     website: website && /^https?:/.test(website) ? website : null, social,
     image: typeof image === "string" ? (image.startsWith("data:") || image.startsWith("ipfs:") ? image : absUrl(image, /^https?:/.test(uri) ? uri : website || undefined)) : null,
   };
+}
+// The icon a website declares (apple-touch-icon, icon, og:image), or its /favicon.ico.
+async function siteIcon(site) {
+  try {
+    const r = await fetchAny(site, 10000); if (!r) return null;
+    const txt = await r.text(); const tag = (re) => (txt.match(re) || [])[1];
+    return absUrl(tag(/<link[^>]+rel=["'](?:apple-touch-icon|icon|shortcut icon)["'][^>]+href=["']([^"']+)/i) || tag(/<link[^>]+href=["']([^"']+)["'][^>]+rel=["'](?:apple-touch-icon|icon|shortcut icon)["']/i) || tag(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)/i) || "/favicon.ico", r.url || site);
+  } catch { return null; }
 }
 const EXT = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/svg+xml": "svg", "image/gif": "gif", "image/x-icon": "ico", "image/vnd.microsoft.icon": "ico" };
 async function saveLogo(image, name) {
@@ -218,16 +231,27 @@ async function saveLogo(image, name) {
     if (d) { type = d[1]; buf = d[2] ? Buffer.from(d[3], "base64") : Buffer.from(decodeURIComponent(d[3])); }
     else { const r = await fetchAny(image, 12000); if (!r) return null; type = (r.headers.get("content-type") || "").split(";")[0].trim(); buf = Buffer.from(await r.arrayBuffer()); }
     const ext = EXT[type] || (image.split("?")[0].match(/\.(png|jpe?g|webp|svg|gif|ico)$/i) || [])[1]?.toLowerCase();
-    if (!ext || buf.length > 250000 || buf.length < 40) return null;
+    if (!ext || buf.length < 40) return null;
+    if (buf.length > 250000) return /^https:\/\//.test(image) ? image : null; // too big to copy: the page loads it from the pad's own site
     if (ext === "svg" && /<script|\son\w+\s*=|javascript:/i.test(buf.toString("utf8"))) return null; // never serve active SVG
     const f = `${name}.${ext === "jpeg" ? "jpg" : ext}`; writeFileSync(join(OUT, "logos", f), buf); return "logos/" + f;
   } catch { return null; }
 }
 // Token logo from its metadataUri(): kept as a small data: image, an ipfs:// or https:// URL; "" when none.
-async function tokenImage(uri) {
+// A data: image too big to inline is written to tlogos/<token>.<ext> (served by the CDN) instead.
+function bigDataImage(im, token) {
+  const d = im.match(/^data:(image\/[a-z+.-]+)(;base64)?,(.*)$/is); if (!d) return "";
+  const ext = EXT[d[1].toLowerCase()]; if (!ext) return "";
+  let buf; try { buf = d[2] ? Buffer.from(d[3], "base64") : Buffer.from(decodeURIComponent(d[3])); } catch { return ""; }
+  if (buf.length > 150000 || buf.length < 40) return "";
+  if (ext === "svg" && /<script|\son\w+\s*=|javascript:/i.test(buf.toString("utf8"))) return "";
+  mkdirSync(join(OUT, "tlogos"), { recursive: true });
+  const f = `tlogos/${token.toLowerCase()}.${ext}`; writeFileSync(join(OUT, f), buf); return f;
+}
+async function tokenImage(uri, token) {
   if (!uri) return "";
   try {
-    if (/^data:image\//.test(uri)) return uri.length <= 6000 ? uri : "";
+    if (/^data:image\//.test(uri)) return uri.length <= 6000 ? uri : bigDataImage(uri, token);
     let j = parseDataJson(uri);
     if (!j && /^(ipfs|https?):/.test(uri)) {
       const r = await fetchAny(uri, 8000); if (!r) return null; // null = try again next run
@@ -237,7 +261,7 @@ async function tokenImage(uri) {
     }
     const im = j && (j.image || j.logo || j.icon);
     if (typeof im !== "string") return "";
-    if (/^data:image\//.test(im)) return im.length <= 6000 ? im : "";
+    if (/^data:image\//.test(im)) return im.length <= 6000 ? im : bigDataImage(im, token);
     return /^(ipfs|https):/.test(im) ? im.slice(0, 300) : "";
   } catch { return ""; }
 }
@@ -324,8 +348,9 @@ for (const [key, c] of Object.entries(CHAINS)) {
           uri, knobs, weth: q(0), usdc: c.usdc ? q(1) : false, noDevBuy: (NO_DEV_BUY[key] || []).includes(id),
         };
         // Metadata and logo: fetched again only when the URI changed or the logo is missing.
-        if (old && old.uri === uri && old.meta && (old.logo || !old.meta.image)) { pad.meta = old.meta; pad.logo = old.logo; }
-        else { pad.meta = await padMeta(uri); pad.logo = await saveLogo(pad.meta?.image, `${key}-${id}`); }
+        if (old && old.uri === uri && old.meta?.v === META_VERSION && (old.logo || !old.meta.image)) { pad.meta = old.meta; pad.logo = old.logo; }
+        else { pad.meta = await padMeta(uri); if (pad.meta) pad.meta.v = META_VERSION; pad.logo = await saveLogo(pad.meta?.image, `${key}-${id}`); }
+        if (pad.logo && !pad.logo.startsWith("logos/") && !/^https:\/\//.test(pad.logo)) pad.logo = null;
         ch.pads.push(pad);
       }
     }
@@ -376,7 +401,7 @@ for (const [key, c] of Object.entries(CHAINS)) {
         token: a.tokenAddress, launcher: a.launcher, pad: Number(a.launchpadId), time: Math.floor(Date.parse(a.deployedAt) / 1000) || old?.time || null,
         name: a.name ?? old?.name ?? null, symbol: a.symbol ?? old?.symbol ?? null, hidden: a.hidden ? 1 : 0,
         mc: a.market?.marketCapUsd != null ? Math.round(a.market.marketCapUsd) : null, vol: a.market?.volume24hUsd != null ? Math.round(a.market.volume24hUsd) : null,
-        img: old?.img ?? null, onchain: old?.onchain ?? 0, src: old?.src === "api+chain" ? "api+chain" : "api", quote: a.quoteAddress,
+        img: old?.img || (typeof a.imageUrl === "string" && /^(https|ipfs):/.test(a.imageUrl) ? a.imageUrl.slice(0, 300) : old?.img ?? null), onchain: old?.onchain ?? 0, src: old?.src === "api+chain" ? "api+chain" : "api", quote: a.quoteAddress,
       });
     }
     if (!api) for (const [k, t] of prevTok) toks.set(k, t);
@@ -388,6 +413,7 @@ for (const [key, c] of Object.entries(CHAINS)) {
       toks.set(k, { token: l.token, launcher: l.launcher, pad: l.pad, quote: l.quote, time: null, hidden: 0, img: null, onchain: 1, src: "chain", name: null, symbol: null, mc: null, vol: null, block: l.block });
     }
     // On-chain check (factory.launcherOf) and token metadata, only for tokens not done before.
+    if (process.env.REFETCH_EMPTY_IMG) for (const t of toks.values()) if (t.img === "") t.img = null; // one-off: retry logos found empty before
     const todo = [...toks.values()].filter((t) => !t.onchain || t.img == null || !t.name);
     if (todo.length) {
       const res = await multicall(c.rpc, todo.flatMap((t) => [
@@ -401,7 +427,7 @@ for (const [key, c] of Object.entries(CHAINS)) {
         try { if (!t.symbol && res[4 * i + 3]) t.symbol = str(res[4 * i + 3]); } catch {}
         if (t.img == null) { let u = ""; try { u = res[4 * i + 1] ? str(res[4 * i + 1]) : ""; } catch {} uris.push([t, u]); }
       });
-      await pool(uris.slice(0, 1500), 8, async ([t, u]) => { const im = await tokenImage(u); if (im !== null) t.img = im; });
+      await pool(uris.slice(0, 1500), 8, async ([t, u]) => { const im = await tokenImage(u, t.token); if (im !== null) t.img = im; });
     }
     // Chain-only launches: time from their block.
     await pool([...toks.values()].filter((t) => !t.time && t.block), 4, async (t) => { try { t.time = Number(BigInt((await rpc(c.logs.concat(c.rpc), "eth_getBlockByNumber", [hex(t.block), false])).timestamp)); } catch {} });

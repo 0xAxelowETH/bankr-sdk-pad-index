@@ -34,13 +34,13 @@ Request budget: each visitor makes about one RPC batch per chain and one Bankr A
 |---|---|
 | Pad count | `registry.launchpadCount()` |
 | Operator, signer, paused, verified, vanity | `registry.getLaunchpad(uint64 id)` → `(operator, pendingOperator, signer, paused, verified, (vanity uint24, nibbles uint8))` |
-| Name, website, logo, description, socials | `registry.metadataUriOf(uint64 id)`: a JSON URL, a `data:` URI, or the pad's website (its title and icon are used then) |
+| Name, website, logo, description, socials | `registry.metadataUriOf(uint64 id)`: a JSON URL, a `data:` URI, or the pad's website (its title and icon are used then). When the JSON has a website but no image, the website's icon is used. Many pads publish no metadata at all; they are shown as "No name published" |
 | Fees, market cap, vesting, metadata limit | `settings.knobOf(uint64 id, uint8 knob)` → `(min, max, default)`, with `settings = factory.settings()` |
 | Quote tokens | `settings.isQuoteAllowed(uint64 id, address quote)` |
 | History | registry events `LaunchpadRegistered`, `LaunchpadPausedSet`, `LaunchpadSignerSet`, `LaunchpadMetadataSet`, `LaunchpadVerifiedSet`, `LaunchpadOperatorTransferred`, `LaunchpadVanitySet` |
 | Tokens | Bankr API `GET https://api.bankr.bot/launches?chain=…&visibility=all`, launches with `provider: bankr_v4` only |
 | On-chain check | `factory.launcherOf(token)` for every token, plus factory `TokenLaunched` events to find launches the API misses |
-| Token logos | each token's `metadataUri()` on-chain. The API leaves many logos empty, including every token it hides |
+| Token logos | each token's `metadataUri()` on-chain, else the API's `imageUrl`. Small `data:` images are kept inline, larger ones are saved under `tlogos/`. IPFS files load through ipfs.filebase.io, then gateway.pinata.cloud (ipfs.io and dweb.link no longer serve files directly) |
 | Market cap, 24h volume | the `market` field of the Bankr API |
 | Hidden by Bankr | the API's `hidden` flag. These tokens are listed for completeness but are off by default |
 
