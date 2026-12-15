@@ -116,6 +116,7 @@ dt{font-size:12px;color:var(--mut)}dd{margin:0;font-size:14px;font-weight:600;fo
 .tag.warn{color:var(--warn);border-color:var(--acc)}
 .tag.good{color:var(--ok);border-color:var(--ok)}
 .tag.new{color:light-dark(#0b4f7a,#9fdcff);border-color:var(--sky)}
+.facts{list-style:none;margin:0;padding:0;font-size:13px;color:var(--mut);display:grid;gap:2px}
 .note-pad{font-size:13px;color:var(--mut);margin:0}
 .links{display:flex;gap:12px;flex-wrap:wrap;font-size:14px}.links a{font-weight:600}
 .pf{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:auto;align-items:center}
@@ -314,6 +315,7 @@ const safeUrl = (u) => /^https?:\/\//i.test(u || "") ? u : "#";
 const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
 const status = (p) => p.paused ? "paused" : p.signer ? "signed" : "open";
 const LABEL = { open: "Open", paused: "Paused", signed: "Needs signer" };
+const HINT = { open: "Anyone can launch a token here right now.", paused: "The operator has stopped new launches for now.", signed: "Launches need the operator's approval, usually through their own app or website." };
 // A pad whose metadata is an app page on bankr.bot carries Bankr's page title; name it after the app.
 const appName = (p) => { const m = /bankr\.bot\/u\/[^/]+\/apps\/([^/?#]+)/i.exec(p.meta?.website || p.uri || ""); return m ? m[1].split(/[-_]/).map((w) => w.toUpperCase() === "OK" ? "OK" : w[0].toUpperCase() + w.slice(1)).join(" ") : null; };
 const realName = (p) => { if (p.id === 0) return "Bankr default pad"; const n = p.meta?.name; if (n && /^bankr$/i.test(n.trim())) return appName(p); return n || null; };
@@ -331,7 +333,7 @@ const labelCells = (root) => { for (const c of root.querySelectorAll('.stack td:
 const setHTML = (el, html) => { if (el._h === html) return false; el._h = html; el.innerHTML = html; labelCells(el.closest("table") || el); return true; };
 const copyBtn = (v) => `<button class="cp" data-copy="${esc(v)}" aria-label="Copy address">Copy</button>`;
 
-let D = null, BASE = LOCAL, H = { events: {} }, chain = null, filter = "all", tokPage = 0, timer = null, paused = false, lastLive = null, barsAll = false;
+let LAST = {}, D = null, BASE = LOCAL, H = { events: {} }, chain = null, filter = "all", tokPage = 0, timer = null, paused = false, lastLive = null, barsAll = false;
 const TOK = {}; const loaded = {}; const fullDone = {};
 const C = (k) => D.chains.find((c) => c.key === k);
 const padOf = (key, id) => C(key)?.pads.find((p) => p.id === id);
@@ -431,7 +433,7 @@ function render() {
   const label = chain === "all" ? "all chains" : C(chain).label;
   const pads = cs.flatMap((c) => c.pads);
   const visible = tokensIn().filter((t) => !t.hidden);
-  const count = {}; for (const t of visible) { const k = t.chain + ":" + t.pad; count[k] = (count[k] || 0) + 1; }
+  const count = {}; LAST = {}; for (const t of visible) { const k = t.chain + ":" + t.pad; count[k] = (count[k] || 0) + 1; if ((t.time || 0) > (LAST[k] || 0)) LAST[k] = t.time; }
   const n = (p) => count[p.chain + ":" + p.id] || 0;
   const rows = pads.map((p) => ({ p, n: n(p) })).sort((a, b) => b.n - a.n || a.p.id - b.p.id);
   const max = Math.max(1, ...rows.map((r) => r.n));
@@ -472,7 +474,8 @@ function renderPads(pads, n) {
     const st = status(p), k = p.knobs || {}, c = C(p.chain), name = realName(p);
     const tags = [
       p.weth ? qtag(c.quoteLabel) : "", p.usdc ? qtag("USDC") : "",
-      p.vanity ? `<span class="tag">address ends …${esc(p.vanity)}</span>` : "", p.noDevBuy ? `<span class="tag warn">no dev buy</span>` : "",
+      p.vanity ? `<span class="tag" title="Every token launched here gets an address ending in …${esc(p.vanity)}">address ends …${esc(p.vanity)}</span>` : "",
+      p.noDevBuy ? `<span class="tag warn" title="A launch that includes a creator buy reverts on this pad">no dev buy</span>` : `<span class="tag" title="Not known to reject a creator buy in the launch transaction">dev buy ok</span>`,
       p.verified ? `<span class="tag good">verified by Bankr</span>` : "",
     ].join("");
     const changed = p.paused !== p.snap.paused || p.signer !== p.snap.signer;
@@ -480,9 +483,14 @@ function renderPads(pads, n) {
       <div class="ph"><div class="pt">${plogo(p)}<div><span class="no">${esc(c.label)} · Pad #${p.id}</span>${name ? `<h3>${esc(name)}</h3>` : `<h3 class="unnamed">No name published</h3>`}</div></div><div class="chips"><span class="chip ${st}">${LABEL[st]}</span>${changed ? `<span class="chip paused">changed live</span>` : ""}</div></div>
       ${p.id === 0 ? `<p class="note-pad">Bankr's own pad (id 0), used for launches made through Bankr itself.</p>` : ""}
       ${p.meta?.website || Object.keys(p.meta?.social || {}).length ? `<div class="links">${p.meta?.website ? `<a href="${esc(safeUrl(p.meta.website))}">${esc(host(p.meta.website))}</a>` : ""}${socials(p)}</div>` : `<div class="links"><span class="tag">No website</span></div>`}
+      <ul class="facts">
+        <li>${HINT[st]}</li>
+        <li>${LAST[p.chain + ":" + p.id] ? "Last launch " + esc(ago(LAST[p.chain + ":" + p.id])) : "No launches yet"}${regTime(p.chain, p.id) ? " · registered " + esc(ago(regTime(p.chain, p.id))) : ""}</li>
+        ${!name && p.id !== 0 ? "<li>The operator has not published a name, logo or website on-chain.</li>" : ""}
+      </ul>
       <dl>
         <div><dt><abbr title="Trading fee on every buy and sell once the launch fee has worn off">Steady fee</abbr></dt><dd>${pct(k.steady?.[2])}</dd></div>
-        <div><dt><abbr title="Lowest and highest steady fee this pad allows">Fee range</abbr></dt><dd>${k.steady ? pct(k.steady[0]) + "–" + pct(k.steady[1]) : "–"}</dd></div>
+        <div><dt><abbr title="Lowest and highest steady fee this pad allows">Fee range</abbr></dt><dd>${!k.steady ? "–" : k.steady[0] === k.steady[1] ? "fixed " + pct(k.steady[0]) : pct(k.steady[0]) + "–" + pct(k.steady[1])}</dd></div>
         <div><dt><abbr title="Higher fee at launch against snipers, falling to the steady fee over this many seconds">Start fee / decay</abbr></dt><dd>${pct(k.start?.[2])} / ${k.decay?.[2] ?? "–"}s</dd></div>
         <div><dt><abbr title="Market cap a new token starts at">Start mcap</abbr></dt><dd>${usd(k.mcap?.[2])}</dd></div>
         <div><dt><abbr title="Largest share of supply a creator can lock for themselves">Max vest</abbr></dt><dd>${bps(k.vest?.[1])}</dd></div>
@@ -499,7 +507,7 @@ function tokRow(t, showPad = true) {
   const dex = c.dex ? `<a href="https://dexscreener.com/${esc(c.dex)}/${esc(t.token)}">Chart</a> · ` : "";
   const isNew = !t.onchain && t.time && Date.now() / 1000 - t.time < 7200;
   const flags = (t.hidden ? ` <span class="tag warn">hidden by Bankr</span>` : "") + (isNew ? ` <span class="tag new">new</span>` : "");
-  return `<tr><td><div class="tn">${ico(t)}<span><b>${esc(t.symbol || "?")}</b>${flags}<br><span class="note">${esc(t.name || "")}</span></span></div></td>${showPad ? `<td><button class="padlink" data-k="${esc(t.chain)}:${t.pad}">${clogo(t.chain, "s")}<span>#${t.pad}${realName(p) ? " " + esc(realName(p)) : ""}</span></button></td>` : ""}<td class="n">${usd(t.mc)}</td><td class="n">${usd(t.vol)}</td><td><code title="Launcher ${esc(t.launcher)}">${esc(short(t.token))}</code>${copyBtn(t.token)}</td><td>${esc(ago(t.time))}</td><td>${dex}<a href="${esc(c.explorer)}/token/${esc(t.token)}">Explorer</a></td></tr>`;
+  return `<tr><td><div class="tn">${ico(t)}<span><b>${esc(t.symbol || "?")}</b>${flags}<br><span class="note">${esc(t.name || "")}</span></span></div></td>${showPad ? `<td><button class="padlink" data-k="${esc(t.chain)}:${t.pad}">${clogo(t.chain, "s")}<span>#${t.pad}${realName(p) ? " " + esc(realName(p)) : ""}</span></button></td>` : ""}<td class="n">${t.mc == null ? '<span title="No market data yet: usually no trades since launch">–</span>' : usd(t.mc)}</td><td class="n">${t.vol == null ? '<span title="No trades in the last 24 hours">–</span>' : usd(t.vol)}</td><td><code title="Launcher ${esc(t.launcher)}">${esc(short(t.token))}</code>${copyBtn(t.token)}</td><td>${esc(ago(t.time))}</td><td>${dex}<a href="${esc(c.explorer)}/token/${esc(t.token)}">Explorer</a></td></tr>`;
 }
 const PAGE = 50;
 function tokFiltered() {
