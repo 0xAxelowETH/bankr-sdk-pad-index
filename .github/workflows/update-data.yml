@@ -6,6 +6,11 @@ on:
   schedule:
     - cron: "7,37 * * * *"
   workflow_dispatch:
+    inputs:
+      refresh_sites:
+        description: "Re-read every pad website, social links and logo now (normally once a day)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -29,8 +34,9 @@ jobs:
           if git fetch --depth=1 origin data; then git --work-tree=out checkout origin/data -- . ; fi
       - name: Collect
         run: |
-          # once a day (the 00:07 UTC run), retry token logos that came back empty
+          # once a day (the 00:07 UTC run), retry token logos that came back empty and re-read pad websites and logos
           if [ "$(date -u +%H)" = "00" ]; then export REFETCH_EMPTY_IMG=1 REFRESH_SITES=1; fi
+          if [ "${{ inputs.refresh_sites }}" = "true" ]; then export REFRESH_SITES=1; fi
           node scripts/collect.mjs --out out
       - name: Publish to the data branch
         run: |

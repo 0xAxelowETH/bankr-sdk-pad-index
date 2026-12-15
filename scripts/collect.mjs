@@ -16,7 +16,9 @@
    logos    pad metadataUriOf / token metadataUri(), resolved once         (on-chain + IPFS/HTTPS)
  Each run is incremental: state.json keeps the last scanned block per chain, and resolved logos are reused.
 */
-import { writeFileSync, readFileSync, mkdirSync } from "node:fs";
+import { writeFileSync, readFileSync, mkdirSync, readdirSync, unlinkSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -260,6 +262,34 @@ async function siteSocials(site) {
   return out;
 }
 const EXT = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/svg+xml": "svg", "image/gif": "gif", "image/x-icon": "ico", "image/vnd.microsoft.icon": "ico" };
+// Pad logos show at most 48 px (and as a faint card background), so a big PNG or JPEG is cut to 256 px WebP with
+// cwebp. On the GitHub runner cwebp is installed the first time it is needed; without it the file is kept as is.
+const LOGO_MAX = 256, LOGO_SHRINK_OVER = 12000;
+let cwebp;
+function hasCwebp() {
+  if (cwebp !== undefined) return cwebp;
+  const ok = () => { try { execFileSync("cwebp", ["-version"], { stdio: "ignore" }); return true; } catch { return false; } };
+  cwebp = ok();
+  if (!cwebp && process.platform === "linux" && process.env.GITHUB_ACTIONS) {
+    try { execFileSync("sudo", ["apt-get", "install", "-y", "-qq", "webp"], { stdio: "ignore", timeout: 120000 }); } catch { try { execFileSync("sudo", ["apt-get", "update", "-qq"], { stdio: "ignore", timeout: 120000 }); execFileSync("sudo", ["apt-get", "install", "-y", "-qq", "webp"], { stdio: "ignore", timeout: 120000 }); } catch {} }
+    cwebp = ok();
+  }
+  return cwebp;
+}
+function imgWidth(buf, ext) {
+  if (ext === "png" && buf.length > 24) return buf.readUInt32BE(16);
+  if (ext === "jpg" || ext === "jpeg") { for (let i = 2; i + 9 < buf.length;) { if (buf[i] !== 0xff) return 0; const m = buf[i + 1], len = buf.readUInt16BE(i + 2); if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return buf.readUInt16BE(i + 7); i += 2 + len; } }
+  return 0;
+}
+function shrink(buf, ext) {
+  if (!["png", "jpg", "jpeg", "webp"].includes(ext) || buf.length <= LOGO_SHRINK_OVER || !hasCwebp()) return null;
+  const a = join(tmpdir(), `logo-${process.pid}.${ext}`), b = a + ".webp";
+  try {
+    writeFileSync(a, buf); const w = imgWidth(buf, ext);
+    execFileSync("cwebp", ["-quiet", "-q", "82", "-alpha_q", "90", "-m", "6", ...(w > LOGO_MAX ? ["-resize", String(LOGO_MAX), "0"] : []), a, "-o", b], { stdio: "ignore", timeout: 60000 });
+    const out = readFileSync(b); return out.length > 40 && out.length < buf.length ? out : null;
+  } catch { return null; } finally { for (const x of [a, b]) try { unlinkSync(x); } catch {} }
+}
 async function saveLogo(image, name) {
   if (!image) return null;
   try {
@@ -269,6 +299,8 @@ async function saveLogo(image, name) {
     else { const r = await fetchAny(image, 12000); if (!r) return null; type = (r.headers.get("content-type") || "").split(";")[0].trim(); buf = Buffer.from(await r.arrayBuffer()); }
     const ext = EXT[type] || (image.split("?")[0].match(/\.(png|jpe?g|webp|svg|gif|ico)$/i) || [])[1]?.toLowerCase();
     if (!ext || buf.length < 40) return null;
+    const small = shrink(buf, ext === "jpeg" ? "jpg" : ext);
+    if (small) { const f = `${name}.webp`; writeFileSync(join(OUT, "logos", f), small); return "logos/" + f; }
     if (buf.length > 250000) return /^https:\/\//.test(image) ? image : null; // too big to copy: the page loads it from the pad's own site
     if (ext === "svg" && /<script|\son\w+\s*=|javascript:/i.test(buf.toString("utf8"))) return null; // never serve active SVG
     const f = `${name}.${ext === "jpeg" ? "jpg" : ext}`; writeFileSync(join(OUT, "logos", f), buf); return "logos/" + f;
@@ -555,6 +587,11 @@ function save(final) {
   const done = new Set(out.chains.map((c) => c.key));
   const pads = { ...out, chains: [...out.chains, ...(final ? [] : (prevPads?.chains || []).filter((c) => !done.has(c.key)))] };
   writeFileSync(join(OUT, "pads.json"), JSON.stringify(pads));
+  if (final) { // drop logo files no pad uses any more (a logo that changed format or a pad that changed its logo)
+    const kept = (prevPads?.chains || []).filter((c) => !done.has(c.key)); // a chain that failed this run keeps its logos
+    const used = new Set([...pads.chains, ...kept].flatMap((c) => c.pads.map((p) => p.logo)).filter((l) => l?.startsWith("logos/")).map((l) => l.slice(6)));
+    for (const f of readdirSync(join(OUT, "logos"))) if (!used.has(f)) try { unlinkSync(join(OUT, "logos", f)); } catch {}
+  }
   writeFileSync(join(OUT, "history.json"), JSON.stringify(history));
   writeFileSync(join(OUT, "state.json"), JSON.stringify(state));
 }
