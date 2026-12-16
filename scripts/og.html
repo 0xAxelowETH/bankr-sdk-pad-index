@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!-- Social preview (Open Graph) image, rendered to public/og.png at 1200x630:
+     chrome --headless --screenshot=public/og.png --window-size=1200,630 --virtual-time-budget=5000 scripts/og.html -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700;800&display=block" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1200px;height:630px;overflow:hidden}
+body{background:#4fb3e8;color:#0b1d33;font:500 22px/1.4 Inter,sans-serif;padding:56px 64px;display:flex;flex-direction:column;position:relative}
+.top{display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:14px;font:700 26px Outfit,sans-serif}
+.mark{width:48px;height:48px;border-radius:12px;background:#0b1d33;display:grid;place-items:center}
+.tag{font:600 17px Inter,sans-serif;background:rgba(255,255,255,.35);padding:8px 14px;border-radius:999px}
+h1{font:800 66px/1.04 Outfit,sans-serif;letter-spacing:-.01em;margin:46px 0 18px;max-width:17ch}
+.lead{font-size:25px;opacity:.88;max-width:40ch}
+.chains{display:flex;gap:10px;margin-top:auto}
+.chain{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.38);padding:11px 16px 11px 12px;border-radius:12px;font:600 19px Inter,sans-serif}
+.chain img{width:28px;height:28px;border-radius:50%;background:#fff}
+.url{align-self:flex-start;margin-top:30px;background:#0b1d33;color:#eaf6ff;font:600 21px Inter,sans-serif;padding:14px 22px;border-radius:14px}
+.deco{position:absolute;right:-90px;top:-120px;width:520px;height:520px;border-radius:50%;border:56px solid rgba(255,255,255,.16)}
+</style>
+</head>
+<body>
+<div class="deco"></div>
+<div class="top">
+  <div class="brand"><div class="mark"><svg width="28" height="28" viewBox="0 0 32 32"><path d="M9 25V7h8a5 5 0 0 1 0 10H9" fill="none" stroke="#4fb3e8" stroke-width="3.4"/></svg></div>Bankr SDK Pad Index</div>
+  <div class="tag">Independent · not affiliated with Bankr</div>
+</div>
+<h1>Every launchpad built on the Bankr Launch SDK</h1>
+<p class="lead">Live status, fees, history and every token launched, on every chain.</p>
+<div class="url">bankr-sdk-pad-index.vercel.app &rarr;</div>
+<div class="chains">
+  <span class="chain"><img src="../public/img/base.png" alt="">Base</span>
+  <span class="chain"><img src="../public/img/robinhood.png" alt="">Robinhood</span>
+  <span class="chain"><img src="../public/img/arbitrum.png" alt="">Arbitrum</span>
+  <span class="chain"><img src="../public/img/arc.png" alt="">Arc</span>
+  <span class="chain"><img src="../public/img/ethereum.png" alt="">Ethereum</span>
+  <span class="chain"><img src="../public/img/bsc.png" alt="">BNB Chain</span>
+</div>
+</body>
+</html>
