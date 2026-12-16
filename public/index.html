@@ -51,9 +51,23 @@ nav.sections{display:flex;gap:4px;flex:none}
 nav.sections a{flex:none;white-space:nowrap;font-size:14px;font-weight:600;text-decoration:none;padding:0 10px;min-height:44px;display:flex;align-items:center;color:var(--mut)}
 nav.sections a:hover{color:var(--ink)}
 /* sidebar: sticky column on wide screens, slide-in drawer on small ones */
-.shell{display:grid;grid-template-columns:236px minmax(0,1fr);max-width:1740px;margin:0 auto}
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr)}
+.content{min-width:0}
 .side{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;padding:20px 12px 24px 20px;border-right:1px solid var(--line);background:var(--bg)}
-.sidehead{display:none}
+.sidehead{display:flex;justify-content:space-between;align-items:center;margin:0 0 22px 12px}
+.sidebrand{font:700 17px/1.1 Outfit,sans-serif;text-decoration:none;color:var(--ink)}
+nav.sidesec a[aria-current=true]{background:var(--card);color:var(--ink);box-shadow:inset 3px 0 0 var(--sky)}
+nav.sections a[aria-current=true]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--sky)}
+.totop{position:fixed;right:18px;bottom:18px;z-index:15;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--ink);color:var(--bg);font-size:22px;cursor:pointer;box-shadow:0 6px 18px -6px rgba(0,0,0,.45)}
+.totop:hover{opacity:.9}
+@media(max-width:600px){header{padding:16px 0}h1{margin:10px 0 8px}.lead{font-size:14px;margin-bottom:12px}
+  .figs{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:20px;scrollbar-width:none;margin-inline:-20px;padding-inline:20px}.figs::-webkit-scrollbar{display:none}
+  .fig{flex:0 0 auto;min-width:96px;scroll-snap-align:start;padding:9px 10px 10px}.fig b{font-size:22px}.fig span{font-size:11.5px;line-height:1.25;display:block}
+  .live{margin-top:10px}.live button{min-height:36px;padding:0 10px;font-size:13px}}
+@media(max-width:420px){nav.sections a[href="#sources"]{display:none}}
+.sidehide,.sideclose{min-width:40px;min-height:40px;border:0;border-radius:10px;background:var(--card);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
+.sidehide:hover,.sideclose:hover{background:var(--line)}
+.sideclose{display:none}
 .sidelbl{margin:0 12px 6px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
 .sidelbl + nav{margin-bottom:20px}
 nav.sidesec{display:flex;flex-direction:column;gap:2px}
@@ -62,14 +76,14 @@ nav.sidesec a:hover{background:var(--card);color:var(--ink)}
 .menubtn{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px 0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer;flex:none;max-width:60%}
 .menubtn .cur{display:flex;align-items:center;gap:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.menubtn .cur small{font-weight:400;opacity:.7}
 .scrim{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45)}
-@media(min-width:1024px){.bar-top{display:none}html{scroll-padding-top:20px}section{scroll-margin-top:20px}}
+@media(min-width:1024px){.bar-top{display:none}html{scroll-padding-top:20px}section{scroll-margin-top:20px}
+  .side-off .shell{grid-template-columns:minmax(0,1fr)}.side-off .side{display:none}.side-off .bar-top{display:block}
+  html.side-off{scroll-padding-top:76px}.side-off section{scroll-margin-top:76px}}
 @media(max-width:1023px){
   .shell{display:block}
   .side{position:fixed;z-index:21;top:0;left:0;bottom:0;height:auto;width:min(300px,86vw);border-right:0;box-shadow:8px 0 28px -12px rgba(0,0,0,.5);transform:translateX(-105%);transition:transform .22s ease;visibility:hidden}
   .side.open{transform:none;visibility:visible}
-  .sidehead{display:flex;justify-content:space-between;align-items:center;margin:0 0 14px 12px}
-  .sidehead b{font:700 18px Outfit,sans-serif}
-  .sideclose{min-width:44px;min-height:44px;border:0;border-radius:10px;background:var(--card);color:var(--ink);font-size:24px;cursor:pointer}
+  .sidehide{display:none}.sideclose{display:block;min-width:44px;min-height:44px;font-size:24px}
   html{scroll-padding-top:76px}section{scroll-margin-top:76px}
 }
 @media(max-width:1023px){nav.sections{flex:0 1 auto;overflow-x:auto;scrollbar-width:none}nav.sections::-webkit-scrollbar{display:none}}
@@ -241,8 +255,19 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:14px;color
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:12px}.stack td:empty{display:none}dl{grid-template-columns:repeat(2,minmax(0,1fr))}input[type=search]{width:100%}.bar{grid-template-columns:8.5em minmax(0,1fr) 3em}.fig b{font-size:26px}}
 @media(prefers-reduced-motion:reduce){.latest li.new{animation:none}}
 </style>
+<script>try { if (localStorage.getItem("sideOff") === "1") document.documentElement.classList.add("side-off"); } catch {}</script>
 </head>
 <body>
+<div class="shell">
+<div class="scrim" id="scrim" hidden></div>
+<aside class="side" id="side" aria-label="Navigation">
+  <div class="sidehead"><a class="sidebrand" href="#overview">Bankr SDK<br>Pad Index</a><button class="sidehide" id="sideHide" aria-label="Hide sidebar" title="Hide sidebar">&laquo;</button><button class="sideclose" id="sideClose" aria-label="Close menu">&times;</button></div>
+  <p class="sidelbl">Chain</p>
+  <nav class="chains" id="chains" aria-label="Chain"></nav>
+  <p class="sidelbl">On this page</p>
+  <nav class="sidesec" aria-label="Sections"><a href="#overview">Overview</a><a href="#pads">Launchpads</a><a href="#tokens">Tokens</a><a href="#sources">Sources</a></nav>
+</aside>
+<div class="content">
 <header>
   <div class="wrap">
     <div class="top"><div class="brand">Bankr SDK Pad Index <span>· Independent index of Bankr Launch SDK launchpads</span></div><span class="snap" id="snap">Loading…</span></div>
@@ -258,15 +283,6 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:14px;color
     <nav class="sections" aria-label="Sections"><a href="#pads">Launchpads</a><a href="#tokens">Tokens</a><a href="#sources">Sources</a></nav>
   </div>
 </div>
-<div class="shell">
-<div class="scrim" id="scrim" hidden></div>
-<aside class="side" id="side" aria-label="Navigation">
-  <div class="sidehead"><b>Menu</b><button class="sideclose" id="sideClose" aria-label="Close menu">&times;</button></div>
-  <p class="sidelbl">Chain</p>
-  <nav class="chains" id="chains" aria-label="Chain"></nav>
-  <p class="sidelbl">On this page</p>
-  <nav class="sidesec" aria-label="Sections"><a href="#overview">Overview</a><a href="#pads">Launchpads</a><a href="#tokens">Tokens</a><a href="#sources">Sources</a></nav>
-</aside>
 <main class="wrap">
   <section class="hero" id="overview">
     <div>
@@ -370,9 +386,11 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:14px;color
     <p>The collector is open source and holds no keys: <a href="https://github.com/0xAxelowETH/bankr-sdk-pad-index">github.com/0xAxelowETH/bankr-sdk-pad-index</a>.</p>
   </section>
 </main>
-</div>
 <footer><div class="wrap">Bankr SDK Pad Index is an independent project. It is not affiliated with, endorsed by or operated by Bankr. "Bankr" is used only to name the SDK and contracts whose public data it reads. Launchpad names and logos belong to their operators; chain and token logos belong to their owners. Nothing here is financial advice, and nothing on this page signs or sends transactions. <a href="#sources">Sources and how to verify</a>.</div></footer>
+</div>
+</div>
 
+<button class="totop" id="toTop" aria-label="Back to top" title="Back to top" hidden>&uarr;</button>
 <dialog id="dlg" aria-labelledby="dlgTitle"><div class="dh"><div><div id="dlgChain" style="font-size:13px;opacity:.9;display:flex;gap:6px;align-items:center"></div><h2 id="dlgTitle"></h2></div><button id="dlgClose" aria-label="Close">×</button></div><div class="db" id="dlgBody"></div></dialog>
 
 <script>
@@ -570,7 +588,21 @@ const sideOpen = (open) => {
   $("side").classList.toggle("open", open); $("scrim").hidden = !open; $("menuBtn").setAttribute("aria-expanded", String(open));
   if (open) $("sideClose").focus(); else if (document.activeElement && $("side").contains(document.activeElement)) $("menuBtn").focus();
 };
-$("menuBtn").addEventListener("click", () => sideOpen(true));
+// Wide screens: the sidebar is a column that can be hidden (remembered); the menu button brings it back.
+const wide = matchMedia("(min-width: 1024px)");
+const sideShown = (on) => { document.documentElement.classList.toggle("side-off", !on); try { localStorage.setItem("sideOff", on ? "0" : "1"); } catch {} $("menuBtn").setAttribute("aria-expanded", String(on)); if (on) $("sideHide").focus(); else $("menuBtn").focus(); };
+$("menuBtn").addEventListener("click", () => wide.matches ? sideShown(true) : sideOpen(true));
+$("sideHide").addEventListener("click", () => sideShown(false));
+$("menuBtn").title = "Show menu";
+// Highlight the section being read, in the sidebar and the top bar.
+const secIds = ["overview", "pads", "tokens", "sources"];
+const markSec = (id) => { for (const a of document.querySelectorAll("nav.sidesec a, nav.sections a")) a.getAttribute("href") === "#" + id ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"); };
+const spy = new IntersectionObserver((es) => { const vis = es.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top); if (vis.length) markSec(vis[0].target.id); }, { rootMargin: "-30% 0px -60% 0px" });
+for (const id of secIds) { const el = document.getElementById(id); if (el) spy.observe(el); }
+// Back-to-top button once the reader is well down the page.
+const toTop = $("toTop");
+addEventListener("scroll", () => { toTop.hidden = scrollY < 1400; }, { passive: true });
+toTop.addEventListener("click", () => { scrollTo({ top: 0 }); $("menuBtn").offsetParent ? $("menuBtn").focus() : document.querySelector("nav.chains a")?.focus(); });
 $("sideClose").addEventListener("click", () => sideOpen(false));
 $("scrim").addEventListener("click", () => sideOpen(false));
 $("side").addEventListener("click", (e) => { if (e.target.closest("a")) sideOpen(false); });
