@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--sky:#4fb3e8;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f1f8);--mut:light-dark(#33465c,#bccbd9);--line:light-dark(#dbe6ef,#1d3149);--edge:#000;--card:light-dark(#f4f9fc,#102136);--acc:#ff7a1a;--ok:light-dark(#0b7a43,#4cd68f);--band:light-dark(#4fb3e8,#123a5c);--bandink:light-dark(#0b1d33,#eaf6ff);--gray:light-dark(#9db2c6,#3b5674);--warn:light-dark(#a33c00,#ff9a4d)}
+:root{color-scheme:light dark;--sky:#4fb3e8;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f1f8);--mut:light-dark(#33465c,#bccbd9);--line:light-dark(#dbe6ef,#1d3149);--card:light-dark(#f4f9fc,#102136);--acc:#ff7a1a;--ok:light-dark(#0b7a43,#4cd68f);--band:light-dark(#4fb3e8,#123a5c);--bandink:light-dark(#0b1d33,#eaf6ff);--gray:light-dark(#9db2c6,#3b5674);--warn:light-dark(#a33c00,#ff9a4d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:120px;scroll-behavior:smooth}
@@ -32,25 +32,50 @@ a{color:inherit}
 pre,.scroll{overflow-x:auto}code,.addr{overflow-wrap:anywhere;font:13px/1.4 ui-monospace,Consolas,monospace}
 abbr[title]{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
 .wrap{max-width:1480px;margin:0 auto;padding:0 20px}
-header{background:var(--band);color:var(--bandink);padding:22px 0 22px}
-.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
-.brand{font:700 17px Outfit,sans-serif}.brand span{font:500 14px Inter,sans-serif;opacity:.85}
+header{background:var(--band);color:var(--bandink);padding:24px 0}
 .snap{font-size:13px;opacity:.85}
-h1{font-size:clamp(30px,5vw,50px);font-weight:700;margin:16px 0 10px;max-width:24ch}
-.lead{max-width:72ch;margin:0 0 18px;opacity:.92}
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:2px}
-.fig{padding:13px 16px 15px;background:light-dark(rgba(255,255,255,.28),rgba(255,255,255,.05))}
-.fig b{display:block;font:700 32px/1 Outfit,sans-serif;font-variant-numeric:tabular-nums}
-.fig span{font-size:13px}
+h1{font-size:clamp(25px,3vw,36px);line-height:1.15;font-weight:700;margin:0 0 8px;max-width:34ch;text-wrap:balance}
+.lead{max-width:76ch;margin:0 0 18px;font-size:15px;opacity:.92}
+.figs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;border-radius:12px;overflow:hidden}
+.fig{padding:12px 16px 13px;background:light-dark(rgba(255,255,255,.28),rgba(255,255,255,.06))}
+.fig b{display:block;margin-bottom:4px;font:700 26px/1 Outfit,sans-serif;font-variant-numeric:tabular-nums}
+.fig span{display:block;font-size:13px;line-height:1.3}
 .fig.hot b{color:var(--warn)}
+.live .snap{margin-left:auto}
 .live{font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
-.live button{font:600 14px Inter,sans-serif;background:light-dark(rgba(255,255,255,.5),rgba(255,255,255,.1));color:inherit;border:0;border-radius:8px;padding:0 14px;min-height:40px;cursor:pointer}
+.live button{font:600 14px Inter,sans-serif;background:light-dark(rgba(255,255,255,.5),rgba(255,255,255,.1));color:inherit;border:0;border-radius:8px;padding:0 12px;min-height:34px;font-size:13px;cursor:pointer}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--gray);display:inline-block}
 .dot.on{background:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.25)}
 .chg{color:var(--warn);font-weight:700}
 /* sticky bar */
 .bar-top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 4px 14px -10px rgba(0,0,0,.35)}
-.bar-top .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;min-height:60px}
+.bar-top .wrap{display:grid;grid-template-columns:auto minmax(0,360px) 1fr;gap:8px 10px;align-items:center;padding-block:8px}
+.bar-top nav.sections{justify-self:end}
+.bar-top nav.chainbar{grid-column:1/-1}
+/* chain chips: every chain one tap away */
+nav.chainbar{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-inline:-20px;padding:2px 20px}
+nav.chainbar::-webkit-scrollbar{display:none}
+nav.chainbar a,nav.chainbar button{flex:none;display:flex;align-items:center;gap:7px;min-height:38px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font:600 14px Inter,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer}
+nav.chainbar a:hover,nav.chainbar button:hover{border-color:var(--mut)}
+nav.chainbar small{font-weight:400;opacity:.7}
+nav.chainbar [aria-current=page],nav.chainbar [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* "Find a pad" button, shaped like a search box */
+.find{display:flex;align-items:center;gap:9px;width:100%;min-height:42px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--mut);font:500 14px Inter,sans-serif;cursor:pointer;text-align:left}
+.find:hover{border-color:var(--mut);color:var(--ink)}
+.find svg{width:16px;height:16px;flex:none}.find kbd{margin-left:auto;font:600 12px Inter,sans-serif;border:1px solid var(--line);border-radius:5px;padding:1px 7px;background:var(--bg)}
+/* pad picker */
+#pick{width:min(620px,calc(100vw - 24px));height:min(680px,calc(100dvh - 40px))}
+#pick[open]{display:flex;flex-direction:column}
+.pickhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:16px 20px 12px;border-bottom:1px solid var(--line)}
+.pickhead h2{font-size:20px;margin:0;align-self:center}.pickhead input[type=search]{width:100%;grid-column:1/-1}
+.pickhead nav.chainbar{grid-column:1/-1}
+.picklist{list-style:none;margin:0;padding:8px;overflow-y:auto;flex:1}
+.picklist button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;padding:8px 12px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.picklist button:hover,.picklist button:focus-visible{background:var(--card)}
+.picklist button:focus-visible{outline-offset:-2px}
+.picklist .plogo{width:38px;height:38px;border-radius:10px;font-size:13px}
+.picklist b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.picklist .empty{padding:24px 12px;text-align:center}
 nav.chains{display:flex;flex-direction:column;gap:2px;padding:0}
 nav.chains a{flex:none;display:flex;align-items:center;gap:9px;text-decoration:none;padding:0 12px;min-height:42px;font-weight:600;font-size:15px;border-radius:10px;white-space:nowrap;border:1px solid transparent}
 nav.chains small{margin-left:auto}
@@ -70,11 +95,9 @@ nav.sidesec a[aria-current=true]{background:var(--card);color:var(--ink);box-sha
 nav.sections a[aria-current=true]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--sky)}
 .totop{position:fixed;right:18px;bottom:18px;z-index:15;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--ink);color:var(--bg);font-size:22px;cursor:pointer;box-shadow:0 6px 18px -6px rgba(0,0,0,.45)}
 .totop:hover{opacity:.9}
-@media(max-width:600px){header{padding:16px 0}h1{margin:10px 0 8px}.lead{font-size:14px;margin-bottom:12px}
-  .figs{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:20px;scrollbar-width:none;margin-inline:-20px;padding-inline:20px}.figs::-webkit-scrollbar{display:none}
-  .fig{flex:0 0 auto;min-width:96px;scroll-snap-align:start;padding:9px 10px 10px}.fig b{font-size:22px}.fig span{font-size:11.5px;line-height:1.25;display:block}
-  .live{margin-top:10px}.live button{min-height:36px;padding:0 10px;font-size:13px}}
-@media(max-width:420px){nav.sections a[href="#sources"]{display:none}}
+@media(max-width:600px){header{padding:16px 0}.lead{font-size:14px;margin-bottom:14px}
+  .figs{grid-template-columns:repeat(3,minmax(0,1fr))}.fig{padding:10px 12px}.fig b{font-size:21px}.fig span{font-size:12px;line-height:1.25;display:block}
+  .live{gap:8px}.live .snap{margin:0;flex-basis:100%;order:3}#liveTxt{flex:1 1 calc(100% - 20px)}}
 .sidehide,.sideclose{min-width:40px;min-height:40px;border:0;border-radius:10px;background:var(--card);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
 .sidehide:hover,.sideclose:hover{background:var(--line)}
 .sideclose{display:none}
@@ -83,30 +106,29 @@ nav.sections a[aria-current=true]{color:var(--ink);box-shadow:inset 0 -3px 0 var
 nav.sidesec{display:flex;flex-direction:column;gap:2px}
 nav.sidesec a{display:flex;align-items:center;min-height:40px;padding:0 12px;border-radius:10px;text-decoration:none;font-weight:600;font-size:15px;color:var(--mut)}
 nav.sidesec a:hover{background:var(--card);color:var(--ink)}
-.menubtn{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px 0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer;flex:none;max-width:60%}
-.menubtn .cur{display:flex;align-items:center;gap:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.menubtn .cur small{font-weight:400;opacity:.7}
+.menubtn{display:grid;place-items:center;width:42px;min-height:42px;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:17px;cursor:pointer}
 .scrim{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45)}
-@media(min-width:1024px){.bar-top{display:none}html{scroll-padding-top:20px}section{scroll-margin-top:20px}
-  .side-off .shell{grid-template-columns:minmax(0,1fr)}.side-off .side{display:none}.side-off .bar-top{display:block}
-  html.side-off{scroll-padding-top:76px}.side-off section{scroll-margin-top:76px}}
+@media(min-width:1024px){html{scroll-padding-top:78px}
+  .bar-top .wrap{display:flex;gap:10px}.bar-top .find{width:210px;flex:none}.bar-top nav.chainbar{flex:1;margin:0;padding:2px}.bar-top nav.sections,.bar-top .menubtn{display:none}.side-off .bar-top .menubtn{display:grid;flex:none}
+  .side-off .shell{grid-template-columns:minmax(0,1fr)}.side-off .side{display:none}}
 @media(max-width:1023px){
   .shell{display:block}
   .side{position:fixed;z-index:21;top:0;left:0;bottom:0;height:auto;width:min(300px,86vw);border-right:0;box-shadow:8px 0 28px -12px rgba(0,0,0,.5);transform:translateX(-105%);transition:transform .22s ease;visibility:hidden}
   .side.open{transform:none;visibility:visible}
   .sidehide{display:none}.sideclose{display:block;min-width:44px;min-height:44px;font-size:24px}
-  html{scroll-padding-top:76px}section{scroll-margin-top:76px}
+  html{scroll-padding-top:120px}
 }
-@media(max-width:1023px){nav.sections{flex:0 1 auto;overflow-x:auto;scrollbar-width:none}nav.sections::-webkit-scrollbar{display:none}}
-@media(max-width:520px){nav.sections a{padding:0 7px;font-size:13px}.menubtn{max-width:48%;padding-right:10px}}
+@media(max-width:640px){.bar-top nav.sections{display:none}.bar-top .wrap{grid-template-columns:auto minmax(0,1fr)}}
+@media(hover:none),(max-width:640px){.find kbd{display:none}}
 @media(prefers-reduced-motion:reduce){.side{transition:none}}
 .clogo{width:20px;height:20px;border-radius:50%;flex:none;object-fit:cover;vertical-align:middle;background:#fff}
 .clogo.s{width:16px;height:16px}
 .qlogo{width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:4px}
-main{padding:26px 0 40px}
-section{scroll-margin-top:120px}
-.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+main.wrap{padding-block:24px 40px}
+.hero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:var(--card)}.panel h2{font-size:20px}.panel .sub{font-size:14px}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
-h2{font-size:28px;margin-bottom:6px}
+h2{font-size:24px;margin-bottom:6px}
 .sub{color:var(--mut);margin:0 0 14px;font-size:15px}
 .bars{display:grid;gap:6px}
 .bar{display:grid;grid-template-columns:11em minmax(0,1fr) 3.4em;gap:10px;align-items:center;font-size:14px;cursor:pointer;background:none;border:0;color:inherit;padding:2px 0;text-align:left;font-family:inherit;min-height:30px}
@@ -118,36 +140,39 @@ h2{font-size:28px;margin-bottom:6px}
 .key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:10px;align-items:center}
 .key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .linkbtn{background:none;border:0;color:var(--ink);font:600 14px Inter,sans-serif;text-decoration:underline;cursor:pointer;padding:0;min-height:44px}
-.latest{border:3px solid var(--edge);border-radius:12px;padding:16px 18px;background:var(--card)}
-.latest ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.latest ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.latest .toklink,.latest .padlink{min-height:24px;line-height:1.35}.latest .toklink{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.latest .toklink .note{overflow-wrap:normal}
 .latest li{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
 .latest li.new{animation:flash 2s}
 @keyframes flash{from{background:light-dark(#fff1e6,#3a2412)}to{background:transparent}}
 .ico{width:32px;height:32px;border-radius:9px;background:var(--line);object-fit:cover;display:grid;place-items:center;font:600 12px Outfit,sans-serif;color:var(--mut);flex:none}
-.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:34px 0 12px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:36px 0 12px}
 .tools h2{margin:0 auto 0 0}
 .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
-.seg button{border:0;background:none;color:inherit;font:600 14px Inter,sans-serif;padding:0 13px;min-height:44px;cursor:pointer}
+.seg button{border:0;background:none;color:inherit;font:600 14px Inter,sans-serif;padding:0 13px;min-height:40px;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-input[type=search],select{font:16px Inter,sans-serif;padding:0 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);max-width:100%}
-input[type=search]{width:250px}
+input[type=search],select{font:14px Inter,sans-serif;padding:0 12px;min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);max-width:100%}
+.filters input[type=search]{flex:1 1 240px}
+select{appearance:none;padding-right:34px;text-overflow:ellipsis;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(-45deg,transparent 50%,currentColor 50%);background-size:5px 5px;background-position:right 17px center,right 12px center;background-repeat:no-repeat}
+.filters .chipbox{flex-basis:100%}
+@media(max-width:600px){input[type=search],select{font-size:16px;min-height:44px}.filters input[type=search]{flex-basis:100%}.filters select{flex:1 1 40%}.filters .chipbox{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-20px;padding-inline:20px}.filters .chipbox::-webkit-scrollbar{display:none}.chipbox label{flex:none}.seg{width:100%}.seg button{flex:1 1 auto;padding:0 8px}}
 .chipbox{display:flex;gap:6px;flex-wrap:wrap}
-.chipbox label{display:flex;gap:7px;align-items:center;font-size:14px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:999px;cursor:pointer}
+.chipbox label{display:flex;gap:7px;align-items:center;font-size:13px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:999px;cursor:pointer}
 .chipbox label:has(input:checked){background:var(--card);border-color:var(--ink)}
-.chipbox input{width:16px;height:16px;margin:0}
+.chipbox input{width:15px;height:15px;margin:0;accent-color:var(--sky)}
+.chipbox .linkbtn{min-height:36px;font-size:13px;padding:0 8px;flex:none}
 input:focus-visible,button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-details.help{border:3px solid var(--edge);border-radius:12px;background:var(--card);margin:0 0 16px}
-details.help summary{cursor:pointer;padding:12px 16px;font-weight:600;min-height:44px}
+details.help{border:1px solid var(--line);border-radius:12px;background:var(--card);margin:0 0 16px}
+details.help summary{cursor:pointer;padding:10px 16px;font-size:14px;font-weight:600;min-height:42px}
 details.help dl{padding:0 16px 14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 22px}
 details.help dd{font-weight:400;font-size:14px;color:var(--mut)}
 details.help dt{font-size:14px;color:var(--ink);font-weight:600}
-.pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-@media(max-width:1180px){.pads{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:880px){.pads{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.pads{grid-template-columns:minmax(0,1fr)}}
-.pad{content-visibility:auto;contain-intrinsic-size:auto 330px;border:3px solid var(--edge);border-radius:14px;padding:16px 18px;background:var(--card);display:flex;flex-direction:column;gap:10px;border-top:4px solid var(--sky)}
-.pad.paused{border-top-color:var(--acc)}.pad.signed{border-top-color:var(--gray)}
+.pads{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,265px),1fr));gap:14px}
+.pad{content-visibility:auto;contain-intrinsic-size:auto 390px;position:relative;overflow:clip;isolation:isolate;border:1px solid var(--line);border-top:3px solid var(--sky);border-radius:14px;padding:14px;background:var(--card);display:flex;flex-direction:column;gap:10px;font-size:13px}
+.pad:hover{border-color:var(--mut)}
+.pad,.pad:hover{border-top-color:var(--sky)}.pad.paused,.pad.paused:hover{border-top-color:var(--acc)}.pad.signed,.pad.signed:hover{border-top-color:var(--gray)}
+.pad.isbankr,.pad.isbankr:hover{border-color:var(--acc)}
 .ph{display:flex;justify-content:space-between;gap:10px;align-items:start}
 .ph h3{font-size:21px}
 .ph h3.unnamed{font:600 16px Inter,sans-serif;color:var(--mut)}
@@ -168,9 +193,9 @@ dt{font-size:12px;color:var(--mut)}dd{margin:0;font-size:14px;font-weight:600;fo
 .tag.warn{color:var(--warn);border-color:var(--acc)}
 .tag.good{color:var(--ok);border-color:var(--ok)}
 .tag.bankr{color:light-dark(#a33c00,#ffb27a);border-color:var(--acc);font-weight:600}
-.official{margin-top:18px;padding:12px 14px;border:1px solid var(--acc);border-radius:12px;background:light-dark(#fff6ef,#2a1d16)}
+.official{margin-top:14px;padding:12px 14px;border:1px solid var(--acc);border-radius:12px;background:light-dark(#fff6ef,#2a1d16)}
 .official h3{margin:0 0 2px;font-size:16px}.official .sub{margin:0 0 4px;font-size:13px}.official ol li:last-child{border-bottom:0}
-.padsec{margin:30px 0 4px;font-size:20px}.pad.isbankr{border-color:var(--acc)}
+.padsec{margin:30px 0 4px;font-size:20px}
 .tag.new{color:light-dark(#0b4f7a,#9fdcff);border-color:var(--sky)}
 .split{display:grid;gap:6px}
 .splitbar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line);gap:2px}
@@ -178,58 +203,37 @@ dt{font-size:12px;color:var(--mut)}dd{margin:0;font-size:14px;font-weight:600;fo
 .splitkey{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mut)}
 .splitkey li{display:flex;align-items:center;gap:5px}.splitkey b{color:var(--ink);font-weight:600}
 .splitkey i{width:10px;height:10px;border-radius:3px;display:inline-block}
-.pad{position:relative;overflow:hidden;overflow:clip;isolation:isolate}
-.padbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:.2;z-index:-1;pointer-events:none;transform:scale(1.15)}
-@media(prefers-color-scheme:dark){.padbg{opacity:.24}}
-.facts{list-style:none;margin:0;padding:0;font-size:13px;color:var(--mut);font-weight:500;display:grid;gap:2px}
-.pad .note-pad,.pad dt,.pad .no,.pad .pf,.splitkey,.pad .tag{font-weight:500}
-.pad dt{color:var(--ink);opacity:.78}
+.padbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:.16;z-index:-1;pointer-events:none;transform:scale(1.15)}
 .note-pad{font-size:13px;color:var(--mut);margin:0}
 .links{display:flex;gap:6px 8px;flex-wrap:wrap;font-size:14px;align-items:center}.links a{font-weight:600}
 .soc{display:inline-flex;align-items:center;gap:6px;text-decoration:none;padding:4px 10px 4px 8px;min-height:32px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--bg) 82%,transparent)}
 .soc:hover{border-color:var(--ink)}
 .sico{width:16px;height:16px;flex:none}
-.pf{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:auto;align-items:center}
-/* Compact cards: four to a row, same rhythm in every card, the long notes cut to three lines (the full text is in Details). */
-.pad{padding:14px 14px 12px;gap:9px;font-size:13px}
-.pad .ph h3{font-size:22px;line-height:1.15;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pad .ph{flex-wrap:nowrap}.pad .nol{display:flex;justify-content:space-between;align-items:center;gap:6px}.pad .nol .no{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.pad .nol .chip{font-size:11px;padding:2px 8px}.pad .pt{min-width:0;flex:1}.pad .pt > div{min-width:0;flex:1}.pad .chips{flex:none}
-.pad .ph .no{font-weight:700;color:var(--ink);font-size:15px}
-.pad .ph h3.unnamed{font:700 17px Inter,sans-serif;color:var(--ink);white-space:nowrap}
-.pad .plogo{width:46px;height:46px;border-radius:11px}
-.pad .note-pad{font-size:12px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.pad .facts{font-size:12px;line-height:1.45}
-.pad dl{gap:6px 8px}.pad dt{font-size:11px;line-height:1.25}.pad dd{font-size:13px}
-.pad .links{gap:5px}.pad .soc{min-height:26px;padding:2px 8px 2px 6px;font-size:12px;gap:5px}.pad .sico{width:14px;height:14px}
-.pad .splitkey{font-size:11px;gap:2px 9px}.pad .splitkey i{width:8px;height:8px}.pad .splitbar{height:10px}
-.pad .split + .note,.pad .split .note{font-size:11px}
-.pad .tag{font-size:11px;padding:1px 6px}
-.pad .pf{font-size:12px;padding-top:8px;border-top:1px solid var(--line)}
-.pad .links{min-height:28px}
-.pad .pnote{margin-top:auto;display:grid;gap:4px;padding:8px 10px;border-radius:9px;background:color-mix(in srgb,var(--bg) 70%,transparent);border:1px solid var(--line)}
-.pad .pnote-l{font:700 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
-.pad .pnote + .pf{margin-top:0}
-/* Readability over the logo background: full-strength ink, heavier weights, a soft halo in the card colour behind text, and tags on a solid chip. */
-.pad .ph .no,.pad .ph h3,.pad dl,.pad .splitkey,.pad .pf > span{text-shadow:0 0 3px var(--card),0 0 6px var(--card),0 0 1px var(--card)}
-.pad dt{opacity:1;color:var(--ink);font-weight:600}
-.pad dd{font-weight:700}
-.pad dd .sub{color:var(--ink);font-weight:600;opacity:.8}
-.pad .splitkey{color:var(--ink);font-weight:600}.pad .splitkey b{font-weight:700}
-.pad .tag{color:var(--ink);font-weight:600;background:color-mix(in srgb,var(--bg) 88%,transparent);border-color:color-mix(in srgb,var(--ink) 22%,transparent)}
-.pad .tag.warn{color:var(--warn);border-color:var(--acc)}.pad .tag.good{color:var(--ok);border-color:var(--ok)}
-.pad .facts,.pad .note-pad{color:var(--ink)}
-.pad .pnote{background:color-mix(in srgb,var(--bg) 90%,transparent)}
-.pad .pf{color:var(--ink);font-weight:600}
-.pad .soc{background:color-mix(in srgb,var(--bg) 92%,transparent);color:var(--ink);font-weight:600}
-.soc.ic{width:28px;height:28px;min-height:28px;padding:0;justify-content:center;border-radius:50%}.soc.ic .sico{width:14px;height:14px}
-.pad dl{padding-top:9px;border-top:1px solid var(--line)}
-.pad dt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pad dd{white-space:nowrap}
-.pad dd .sub{font-size:11px;font-weight:500;color:var(--mut)}
-.pad .splitkey{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px}
-.pad .splitkey li{white-space:nowrap;overflow:hidden}
-.pad .split{gap:5px}
-.pad .tags{gap:4px}
-.pad .padbg{-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 30%,transparent 75%);mask-image:linear-gradient(to bottom,#000 0%,#000 30%,transparent 75%)}.pad .pf .btn{min-height:34px;font-size:13px;padding:0 12px}
+.pf{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mut);margin-top:auto;align-items:center}
+/* Cards: the same rows at the same height in every card. Long notes are cut to two lines (the full text is in Details). */
+.pad .pt{min-width:0;flex:1}.pad .pt > div{min-width:0;flex:1}
+.pad .nol{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.pad .no{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:600 12px Inter,sans-serif;color:var(--mut);display:block}
+.pad .chip{font-size:11px;padding:2px 8px}.pad .chips{flex:none}
+.pad h3{height:26px;font-size:20px;line-height:26px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pad h3.unnamed{font:600 15px/26px Inter,sans-serif;color:var(--mut)}
+.pad .plogo{width:44px;height:44px;border-radius:11px}
+.pad .links{gap:5px;min-height:28px}
+.pad .soc{min-height:28px;padding:2px 9px 2px 7px;font-size:12px;gap:5px;background:color-mix(in srgb,var(--bg) 92%,transparent);color:var(--ink)}
+.soc.ic{width:28px;height:28px;min-height:28px;padding:0;justify-content:center;border-radius:50%}.pad .sico,.soc.ic .sico{width:14px;height:14px}
+.pad .tags{gap:4px;min-height:22px}
+.pad .tag{font-size:11px;padding:1px 6px;font-weight:500;color:var(--ink);background:color-mix(in srgb,var(--bg) 88%,transparent)}
+.pad .tag.warn{color:var(--warn)}.pad .tag.good{color:var(--ok)}.pad .tag.bankr{color:light-dark(#a33c00,#ffb27a)}
+.pad dl{grid-template-columns:1fr 1.15fr 1.1fr;gap:8px 10px;padding-top:10px;border-top:1px solid var(--line)}
+.pad dt{font-size:11px;line-height:1.35;white-space:nowrap}.pad dt abbr{text-decoration:none}
+.pad dd{font-size:13px;white-space:nowrap}.pad dd .sub{font-size:11px;font-weight:500}
+.pad .split{align-content:start;min-height:72px}.pad .splitbar{height:8px}
+.pad .splitkey{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px;font-size:11px}.pad .splitkey li{white-space:nowrap;overflow:hidden}.pad .splitkey i{width:8px;height:8px}
+.pad .pnote{display:grid;gap:4px;font-size:12px;line-height:1.45;color:var(--mut)}.pad .pnote p{margin:0}
+.pad .note-pad{font-size:12px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pad .pf{font-size:12px;padding-top:10px;border-top:1px solid var(--line)}.pad .pf .btn{min-height:34px;font-size:13px;padding:0 12px}
+.pad .pt > div,.pad dl,.pad .splitkey{text-shadow:0 0 3px var(--card),0 0 6px var(--card)}
+.pad .padbg{-webkit-mask-image:linear-gradient(to bottom,#000,transparent 45%);mask-image:linear-gradient(to bottom,#000,transparent 45%)}
 .btn{font:600 14px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:0 14px;min-height:44px;cursor:pointer}
 .cp{font:600 11px Inter,sans-serif;color:var(--mut);background:none;border:1px solid var(--line);border-radius:6px;padding:2px 6px;cursor:pointer;margin-left:4px;min-height:24px}
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -259,6 +263,8 @@ dialog::backdrop{background:rgba(5,15,30,.55)}
 .tl li.paused::before{background:var(--acc)}.tl li.signer::before{background:var(--gray)}
 .empty{color:var(--mut);padding:18px 0}
 .note{font-size:13px;color:var(--mut)}
+.src details.help{margin:12px 0}.src details.help > :not(summary){margin-inline:16px}.src details.help pre{margin-block:0 16px}
+.tblbox{border:1px solid var(--line);border-radius:12px}.tblbox tr:last-child td{border-bottom:0}
 .src{padding:34px 0 10px;border-top:1px solid var(--line);margin-top:40px}
 .src h3{font-size:19px;margin:22px 0 8px}
 .src p,.src li{max-width:80ch}
@@ -266,7 +272,10 @@ dialog::backdrop{background:rgba(5,15,30,.55)}
 .copy{float:right;font:600 12px Inter,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer;min-height:32px}
 .ok{color:var(--ok);font-weight:600}.bad{color:var(--warn);font-weight:600}
 footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:14px;color:var(--mut)}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:12px}.stack td:empty{display:none}dl{grid-template-columns:repeat(2,minmax(0,1fr))}input[type=search]{width:100%}.bar{grid-template-columns:8.5em minmax(0,1fr) 3em}.fig b{font-size:26px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:12px}.stack td:empty{display:none}dl{grid-template-columns:repeat(2,minmax(0,1fr))}input[type=search]{width:100%}.bar{grid-template-columns:8.5em minmax(0,1fr) 3em}}
+/* Token rows on phones: a two-column card instead of one long list of fields. */
+@media(max-width:600px){#toks tr{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;padding:12px 14px}#toks td{padding:0}#toks td::before{float:none;display:block;width:auto;margin:0;line-height:1.5}
+  #toks td:first-child,#toks td.empty{grid-column:1/-1}#toks td:first-child::before,#toks td.empty::before{display:none}#toks td:nth-child(6){order:1}#toks td:nth-child(3),#toks td:nth-child(4){order:2}#toks td:nth-child(5),#toks td:nth-child(7){order:3}#toks .padlink{min-height:24px}}
 @media(prefers-reduced-motion:reduce){.latest li.new{animation:none}}
 </style>
 <script>try { if (localStorage.getItem("sideOff") === "1") document.documentElement.classList.add("side-off"); } catch {}</script>
@@ -282,31 +291,32 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:14px;color
   <nav class="sidesec" aria-label="Sections"><a href="#overview">Overview</a><a href="#pads">Launchpads</a><a href="#tokens">Tokens</a><a href="#sources">Sources</a></nav>
 </aside>
 <div class="content">
-<header>
-  <div class="wrap">
-    <div class="top"><div class="brand">Bankr SDK Pad Index <span>· Independent index of Bankr Launch SDK launchpads</span></div><span class="snap" id="snap">Loading…</span></div>
-    <h1 id="headline">Every launchpad built on the Bankr Launch SDK, on every chain</h1>
-    <p class="lead">See which pads you can launch on right now, what they charge, how they changed over time, and every token launched through them. Read from public on-chain data and the Bankr public API, refreshed live in your browser. Independent, not affiliated with Bankr.</p>
-    <div class="figs" id="figs"></div>
-    <div class="live"><span class="dot" id="dot"></span><span id="liveTxt">Connecting to live data…</span><button id="liveBtn">Refresh now</button><button id="pauseBtn" aria-pressed="false">Pause auto-refresh</button></div>
-  </div>
-</header>
 <div class="bar-top">
   <div class="wrap">
-    <button class="menubtn" id="menuBtn" aria-controls="side" aria-expanded="false"><span aria-hidden="true">&#9776;</span><span class="cur" id="curChain">Chains</span></button>
+    <button class="menubtn" id="menuBtn" aria-controls="side" aria-expanded="false" aria-label="Menu"><span aria-hidden="true">&#9776;</span></button>
+    <button class="find" data-pick-open aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>Find a pad<kbd>/</kbd></button>
     <nav class="sections" aria-label="Sections"><a href="#pads">Launchpads</a><a href="#tokens">Tokens</a><a href="#sources">Sources</a></nav>
+    <nav class="chainbar" id="chainChips" aria-label="Chain"></nav>
   </div>
 </div>
+<header>
+  <div class="wrap">
+    <h1 id="headline">Every launchpad built on the Bankr Launch SDK, on every chain</h1>
+    <p class="lead">See which pads are open, what they charge, and every token launched through them. Read live from public on-chain data and the Bankr public API. Independent, not affiliated with Bankr.</p>
+    <div class="figs" id="figs"></div>
+    <div class="live"><span class="dot" id="dot"></span><span id="liveTxt">Connecting to live data…</span><button id="liveBtn">Refresh now</button><button id="pauseBtn" aria-pressed="false">Pause auto-refresh</button><span class="snap" id="snap">Loading…</span></div>
+  </div>
+</header>
 <main class="wrap">
   <section class="hero" id="overview">
-    <div>
+    <div class="panel">
       <h2 id="barsTitle">Launches per pad</h2>
       <p class="sub" id="barsSub">Select a pad to see its settings, history and tokens.</p>
       <div class="bars" id="bars"></div>
       <div class="key"><span><i style="background:var(--sky)"></i>Open</span><span><i style="background:var(--acc)"></i>Paused</span><span><i style="background:var(--gray)"></i>Needs operator signer</span><button class="linkbtn" id="barsMore" hidden></button></div>
     </div>
-    <div class="latest">
-      <h2 style="font-size:22px">Latest launches</h2>
+    <div class="panel latest">
+      <h2>Latest launches</h2>
       <p class="sub" id="latestSub">Live from the Bankr API.</p>
       <ol id="latest"></ol>
       <div class="official" id="officialBox" hidden>
@@ -325,6 +335,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:14px;color
       </div>
     </div>
     <div class="filters">
+      <input type="search" id="padq" placeholder="Search name, number or operator" aria-label="Search pads">
       <select id="padSort" aria-label="Sort launchpads"><option value="tokens">Most tokens</option><option value="fee">Lowest steady fee</option><option value="newest">Newest pads</option><option value="id">Pad number</option></select>
       <select id="padQuote" aria-label="Quote token"><option value="">Any quote token</option><option value="weth">Wrapped native (WETH / WBNB)</option><option value="usdc">USDC</option></select>
       <div class="chipbox">
@@ -332,8 +343,8 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:14px;color
         <label><input type="checkbox" id="fDevbuy"> Dev buy allowed</label>
         <label><input type="checkbox" id="fSite"> Has website</label>
         <label><input type="checkbox" id="fVanity"> Vanity address</label>
+        <button class="linkbtn" id="padReset" hidden>Clear filters</button>
       </div>
-      <input type="search" id="padq" placeholder="Search name, number or operator" aria-label="Search pads">
     </div>
     <details class="help">
       <summary>How to read a launchpad card</summary>
@@ -350,6 +361,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:14px;color
       </dl>
     </details>
     <div class="pads" id="padList"></div>
+    <div class="more"><button class="btn" id="padsMore" hidden></button></div>
     <div id="officialPads" hidden>
       <h3 class="padsec">Official Bankr pad</h3>
       <p class="sub">Pad #0 is owned by bankr.bot. It is shown separately and is not counted as an SDK launchpad.</p>
@@ -362,6 +374,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:14px;color
       <h2 id="tokTitle">Tokens</h2>
     </div>
     <div class="filters">
+      <input type="search" id="tokq" placeholder="Search name, symbol or address" aria-label="Search tokens">
       <select id="tokPad" aria-label="Launchpad"><option value="">All launchpads</option></select>
       <select id="tokTime" aria-label="Launched within"><option value="0">Any time</option><option value="3600">Last hour</option><option value="86400">Last 24 hours</option><option value="604800">Last 7 days</option><option value="2592000">Last 30 days</option></select>
       <select id="sort" aria-label="Sort tokens"><option value="time">Newest first</option><option value="mc">Market cap</option><option value="vol">24h volume</option></select>
@@ -369,9 +382,8 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:14px;color
         <label><input type="checkbox" id="hasMc"> Has market cap</label>
         <label><input type="checkbox" id="showHidden"> Show tokens hidden by Bankr</label>
       </div>
-      <input type="search" id="tokq" placeholder="Name, symbol or address" aria-label="Search tokens">
     </div>
-    <div class="scroll"><table class="stack"><thead><tr><th>Token</th><th>Launchpad</th><th class="n">Market cap</th><th class="n">24h volume</th><th>Address</th><th>Launched</th><th>Links</th></tr></thead><tbody id="toks"></tbody></table></div>
+    <div class="scroll tblbox"><table class="stack"><thead><tr><th>Token</th><th>Launchpad</th><th class="n">Market cap</th><th class="n">24h volume</th><th>Address</th><th>Launched</th><th>Links</th></tr></thead><tbody id="toks"></tbody></table></div>
     <div class="more"><button class="btn" id="prev">Previous</button><span id="pageinfo"></span><button class="btn" id="next">Next</button></div>
   </section>
 
@@ -387,10 +399,11 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:14px;color
     <div class="scroll"><table class="stack"><thead><tr><th>Chain</th><th class="n">Pads</th><th class="n">Tokens</th><th class="n">From Bankr API</th><th class="n">Verified on-chain</th><th class="n">Found only on-chain</th><th class="n">Hidden by Bankr</th><th>Log history</th></tr></thead><tbody id="verTable"></tbody></table></div>
     <p class="note">"Verified on-chain" means the factory's <code>launcherOf(token)</code> returns the launcher, so the token really was launched through the Bankr SDK factory. "Found only on-chain" means a <code>TokenLaunched</code> event the API does not list. New launches seen live are checked at the next snapshot.</p>
     <p class="note">Pads counts SDK launchpads only. Pad #0 on each chain is Bankr's own and is listed separately as "Official Bankr"; its tokens are included in the token columns of this table.</p>
-    <h3>Contracts</h3>
+    <details class="help"><summary>Contracts</summary>
     <div class="scroll"><table class="stack"><thead><tr><th>Chain</th><th>Chain ID</th><th>Registry</th><th>Launch factory</th><th>Settings</th><th>RPC used</th></tr></thead><tbody id="srcTable"></tbody></table></div>
     <p class="note">Addresses match the Bankr docs page <a href="https://docs.bankr.bot/token-launching/launch-sdk/chains">Chains and addresses</a>. Chain and token logos belong to their owners and are shown only to identify each network.</p>
-    <h3>What each field is read from</h3>
+    </details>
+    <details class="help"><summary>What each field is read from</summary>
     <ul>
       <li><b>Operator, signer, paused, verified, vanity:</b> <code>registry.getLaunchpad(uint64 id)</code> returns <code>(operator, pendingOperator, signer, paused, verified, (vanity uint24, nibbles uint8))</code>. A signer means the operator must approve every launch. A paused pad rejects launches with <code>LaunchpadPaused()</code>. "Verified" is set by Bankr with <code>setVerified</code>.</li>
       <li><b>Name, website, logo, description:</b> <code>registry.metadataUriOf(uint64 id)</code>, published by the pad's operator. It can be a JSON file, a <code>data:</code> URI or the pad's website (its title and icon are used then; for an app hosted on bankr.bot, the app's name). Logos are copied once and served from this site. Pads with no metadata show "No name published".</li>
@@ -405,9 +418,11 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:14px;color
       <li><b>Names kept by hand:</b> a few pads publish no metadata on-chain but are proven to belong to a site by a public source, for example Base pad #11 = Basemint (<code>api.bankr.bot/basemint/config</code> returns <code>launchpadId: 11</code>). These are marked on the card with their source.</li>
       <li><b>Dev buy rejected:</b> kept by hand. It marks pads where a launch with a dev buy reverted with <code>NotAllowedByLaunchpad(1)</code>. "Allowed" means not known to be rejected.</li>
     </ul>
-    <h3>Check it yourself</h3>
+    </details>
+    <details class="help"><summary>Check it yourself</summary>
     <p>With <a href="https://getfoundry.sh">Foundry's cast</a>, for example Base pad #23:</p>
     <pre id="castEx"></pre>
+    </details>
     <p>The collector is open source and holds no keys: <a href="https://github.com/0xAxelowETH/bankr-sdk-pad-index">github.com/0xAxelowETH/bankr-sdk-pad-index</a>.</p>
   </section>
 </main>
@@ -416,6 +431,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:14px;color
 </div>
 
 <button class="totop" id="toTop" aria-label="Back to top" title="Back to top" hidden>&uarr;</button>
+<dialog id="pick" aria-labelledby="pickTitle"><div class="pickhead"><h2 id="pickTitle">Find a pad</h2><button class="sidehide" style="display:block" id="pickClose" aria-label="Close">&times;</button><input type="search" id="pickq" placeholder="Pad name, number, website or operator" aria-label="Search pads" autocomplete="off"><nav class="chainbar" id="pickChains" aria-label="Filter by chain"></nav></div><ul class="picklist" id="pickList"></ul></dialog>
 <dialog id="dlg" aria-labelledby="dlgTitle"><div class="dh"><div><div id="dlgChain" style="font-size:13px;opacity:.9;display:flex;gap:6px;align-items:center"></div><h2 id="dlgTitle"></h2></div><button id="dlgClose" aria-label="Close">×</button></div><div class="db" id="dlgBody"></div></dialog>
 
 <script>
@@ -522,7 +538,7 @@ const labelCells = (root) => { for (const c of root.querySelectorAll('.stack td:
 const setHTML = (el, html) => { if (el._h === html) return false; el._h = html; el.innerHTML = html; labelCells(el.closest("table") || el); return true; };
 const copyBtn = (v) => `<button class="cp" data-copy="${esc(v)}" aria-label="Copy address">Copy</button>`;
 
-let LAST = {}, D = null, BASE = LOCAL, H = { events: {} }, chain = null, filter = "all", tokPage = 0, timer = null, paused = false, lastLive = null, barsAll = false;
+let LAST = {}, D = null, BASE = LOCAL, H = { events: {} }, chain = null, filter = "all", tokPage = 0, timer = null, paused = false, lastLive = null, barsAll = false, padsAll = false, curSec = "overview", pickChain = "all";
 const TOK = {}; const loaded = {}; const fullDone = {};
 const C = (k) => D.chains.find((c) => c.key === k);
 const padOf = (key, id) => C(key)?.pads.find((p) => p.id === id);
@@ -561,7 +577,7 @@ getJson("pads.json").then(async ({ j, base }) => {
 function build() {
   $("snap").textContent = "Snapshot " + new Date(D.generated).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
   $("snapTime").textContent = new Date(D.generated).toLocaleString("en-US");
-  $("chains").innerHTML = `<a href="#all" data-c="all">All chains <small>${D.chains.reduce((s, c) => s + sdkPads(c).length, 0)}</small></a>` + D.chains.map((c) => `<a href="#${esc(c.key)}" data-c="${esc(c.key)}">${clogo(c.key)}${esc(c.label)} <small>${sdkPads(c).length}</small></a>`).join("");
+  $("chains").innerHTML = $("chainChips").innerHTML = `<a href="#all" data-c="all">All chains <small>${D.chains.reduce((s, c) => s + sdkPads(c).length, 0)}</small></a>` + D.chains.map((c) => `<a href="#${esc(c.key)}" data-c="${esc(c.key)}">${clogo(c.key)}${esc(c.label)} <small>${sdkPads(c).length}</small></a>`).join("");
   $("srcTable").innerHTML = D.chains.map((c) => `<tr><td><span class="tn">${clogo(c.key, "s")}${esc(c.label)}</span></td><td>${c.id}</td><td><a class="addr" href="${esc(c.explorer)}/address/${esc(D.registry)}">${esc(short(D.registry))}</a></td><td><a class="addr" href="${esc(c.explorer)}/address/${esc(c.factory)}">${esc(short(c.factory))}</a></td><td>${c.settings ? `<a class="addr" href="${esc(c.explorer)}/address/${esc(c.settings)}">${esc(short(c.settings))}</a>` : "–"}</td><td><code>${esc(host(c.rpc))}</code></td></tr>`).join("");
   labelCells(document);
   const b = C("base");
@@ -586,8 +602,8 @@ function figs() {
   $("headline").textContent = `${open} of ${pads.length} Bankr SDK launchpads are open to launch right now, across ${live} chains`;
   const day = Date.now() / 1000 - 86400;
   setHTML($("figs"), [
-    [pads.length, "launchpads"], [open, "open now"], [nPaused, "paused", nPaused > 0], [pads.filter((p) => status(p) === "signed").length, "need operator signer"],
-    [nf.format(toks.length), "tokens launched"], [nf.format(toks.filter((t) => t.time > day).length), "launched in 24 h"], [live, "chains with pads"],
+    [pads.length, "launchpads"], [open, "open now"], [nPaused, "paused", nPaused > 0], [pads.filter((p) => status(p) === "signed").length, "need a signer"],
+    [nf.format(toks.length), "tokens launched"], [nf.format(toks.filter((t) => t.time > day).length), "launched in 24 h"],
   ].map(([v, l, hot]) => `<div class="fig${hot ? " hot" : ""}"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join(""));
   setHTML($("verTable"), D.chains.map((c) => { const v = c.verify || {}; const n = TOK[c.key]?.size ?? c.tokens ?? 0; return `<tr><td><span class="tn">${clogo(c.key, "s")}${esc(c.label)}</span></td><td class="n">${sdkPads(c).length}</td><td class="n">${nf.format(n)}</td><td class="n">${v.api == null ? "–" : nf.format(v.api)}</td><td class="n ${v.notOnchain ? "bad" : "ok"}">${v.onchain == null ? "–" : nf.format(v.onchain)}${v.notOnchain ? ` (${v.notOnchain} not)` : ""}</td><td class="n">${nf.format(v.chainOnly || 0)}</td><td class="n">${nf.format(v.hidden || 0)}</td><td>${c.logsComplete ? '<span class="ok">complete</span>' : c.logBlock ? `scanned to block ${nf.format(c.logBlock)}` : "not yet"}</td></tr>`; }).join(""));
 }
@@ -604,20 +620,27 @@ function route() {
     return;
   }
   if (chain && h && !D.chains.some((c) => c.key === h) && h !== "all") return;
+  const before = chain, sec = curSec;
   chain = D.chains.some((c) => c.key === h) || h === "all" ? h : "base";
   afterChain();
+  // Switching chain changes the page height: stay in the section being read.
+  if (before && before !== chain && scrollY > $("overview").offsetTop) $(sec).scrollIntoView({ behavior: "instant" });
 }
 function afterChain() {
-  for (const a of document.querySelectorAll("#chains a")) a.dataset.c === chain ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); syncSide();
-  tokPage = 0; barsAll = false;
+  syncChain();
+  tokPage = 0; barsAll = padsAll = false;
   const pads = (chain === "all" ? D.chains : [C(chain)]).flatMap((c) => c.pads);
   $("tokPad").innerHTML = `<option value="">All launchpads</option>` + pads.map((p) => `<option value="${esc(p.chain)}:${p.id}">${chain === "all" ? esc(C(p.chain).label) + " · " : ""}${isBankrPad(p) ? "Official Bankr (pad #0)" : `#${p.id} ${esc(realName(p) || "")}`}</option>`).join("");
   render();
   if (lastLive && keysIn().some((k) => !fullDone[k])) live(true);
 }
 addEventListener("hashchange", () => D && route());
-// Sidebar: the menu button shows the current chain; on small screens the sidebar opens as a drawer.
-function syncSide() { const a = document.querySelector("#chains a[aria-current=page]"); if (a) $("curChain").innerHTML = a.innerHTML; }
+// Mark the current chain in the sidebar and in the chips, and keep its chip in view.
+function syncChain() {
+  for (const a of document.querySelectorAll("#chains a, #chainChips a")) a.dataset.c === chain ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
+  const box = $("chainChips"), a = box.querySelector("[aria-current]"); if (a) box.scrollLeft = a.offsetLeft - (box.clientWidth - a.offsetWidth) / 2;
+}
+// Sidebar: on small screens it opens as a drawer.
 const sideOpen = (open) => {
   $("side").classList.toggle("open", open); $("scrim").hidden = !open; $("menuBtn").setAttribute("aria-expanded", String(open));
   if (open) $("sideClose").focus(); else if (document.activeElement && $("side").contains(document.activeElement)) $("menuBtn").focus();
@@ -630,7 +653,7 @@ $("sideHide").addEventListener("click", () => sideShown(false));
 $("menuBtn").title = "Show menu";
 // Highlight the section being read, in the sidebar and the top bar.
 const secIds = ["overview", "pads", "tokens", "sources"];
-const markSec = (id) => { for (const a of document.querySelectorAll("nav.sidesec a, nav.sections a")) a.getAttribute("href") === "#" + id ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"); };
+const markSec = (id) => { curSec = id; for (const a of document.querySelectorAll("nav.sidesec a, nav.sections a")) a.getAttribute("href") === "#" + id ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"); };
 const spy = new IntersectionObserver((es) => { const vis = es.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top); if (vis.length) markSec(vis[0].target.id); }, { rootMargin: "-30% 0px -60% 0px" });
 for (const id of secIds) { const el = document.getElementById(id); if (el) spy.observe(el); }
 // Back-to-top button once the reader is well down the page.
@@ -653,17 +676,17 @@ function render() {
   const n = (p) => count[p.chain + ":" + p.id] || 0;
   const rows = pads.filter((p) => !isBankrPad(p)).map((p) => ({ p, n: n(p) })).sort((a, b) => b.n - a.n || a.p.id - b.p.id);
   const max = Math.max(1, ...rows.map((r) => r.n));
-  const LIMIT = 10;
+  const LIMIT = 12;
   $("barsTitle").textContent = `Launches per pad on ${label}`;
   $("barsSub").textContent = rows.length ? "Select a pad to see its settings, history and tokens." : "No launchpads registered on this chain yet.";
   setHTML($("bars"), rows.slice(0, barsAll ? rows.length : LIMIT).map(({ p, n }) => `<button class="bar ${status(p)}" data-k="${esc(p.chain)}:${p.id}" title="${esc(padName(p))}"><span>${chain === "all" ? clogo(p.chain, "s") : ""}#${p.id}${realName(p) ? " " + esc(realName(p)) : ""}</span><i style="width:${Math.max(1.5, (n / max) * 100)}%"></i><em>${nf.format(n)}</em></button>`).join(""));
   $("barsMore").hidden = rows.length <= LIMIT;
-  $("barsMore").textContent = barsAll ? "Show top 10" : `Show all ${rows.length} pads`;
+  $("barsMore").textContent = barsAll ? "Show top 12" : `Show all ${rows.length} pads`;
   const byNew = [...visible].sort((a, b) => (b.time || 0) - (a.time || 0));
   const sdk = byNew.filter((t) => t.pad !== 0), official = byNew.filter((t) => t.pad === 0);
-  const newest = sdk.slice(0, 8), newestBankr = official.slice(0, 3);
+  const newest = sdk.slice(0, 6), newestBankr = official.slice(0, 3);
   $("latestSub").textContent = `${nf.format(sdk.length)} tokens from SDK launchpads on ${label}. Live from the Bankr API.`;
-  const item = (t) => { const p = padOf(t.chain, t.pad) || { id: t.pad, chain: t.chain }; return `<li class="${t.fresh ? "new" : ""}">${ico(t)}<span><button class="toklink" data-t="${esc(t.chain)}:${esc(t.token)}">${symTag(t)} ${nameTag(t, 28)}</button><br><button class="padlink note" data-k="${esc(t.chain)}:${t.pad}">${clogo(t.chain, "s")}<span>${padLabel(p)}</span></button></span><span class="note">${esc(ago(t.time))}</span></li>`; };
+  const item = (t) => { const p = padOf(t.chain, t.pad) || { id: t.pad, chain: t.chain }; return `<li class="${t.fresh ? "new" : ""}">${ico(t)}<span><button class="toklink" data-t="${esc(t.chain)}:${esc(t.token)}">${symTag(t)} ${nameTag(t, 28)}</button><button class="padlink note" data-k="${esc(t.chain)}:${t.pad}">${chain === "all" ? clogo(t.chain, "s") : ""}<span>${padLabel(p)}</span></button></span><span class="note">${esc(ago(t.time))}</span></li>`; };
   setHTML($("latest"), newest.map(item).join("") || `<li class="note">No launches yet.</li>`);
   $("officialBox").hidden = !newestBankr.length;
   setHTML($("latestBankr"), newestBankr.map(item).join(""));
@@ -732,31 +755,30 @@ function renderPads(pads, n) {
     ].join("");
     const changed = p.paused !== p.snap.paused || p.signer !== p.snap.signer;
     return `<article class="pad ${st}${isBankrPad(p) ? " isbankr" : ""}">${padBg(p)}
-      <div class="ph"><div class="pt">${plogo(p)}<div><div class="nol"><span class="no" title="${esc(c.label)} · Pad #${p.id}">${esc(c.label.replace(/ Chain$/, ""))} · Pad #${p.id}</span><div class="chips"><span class="chip ${st}" title="${esc(LABEL[st])}">${st === "signed" ? "Signed" : LABEL[st]}</span>${changed ? `<span class="chip paused" title="Changed live since the snapshot">live</span>` : ""}</div></div>${name ? `<h3>${esc(name)}</h3>${isBankrPad(p) ? `<span class="tag bankr">Owned by bankr.bot</span>` : ""}` : `<h3 class="unnamed">No name published</h3>`}</div></div></div>
+      <div class="ph"><div class="pt">${plogo(p)}<div><div class="nol"><span class="no" title="${esc(c.label)} · Pad #${p.id}">${esc(c.label.replace(/ Chain$/, ""))} · Pad #${p.id}</span><div class="chips"><span class="chip ${st}" title="${esc(HINT[st])}">${st === "signed" ? "Signed" : LABEL[st]}</span>${changed ? `<span class="chip paused" title="Changed live since the snapshot">live</span>` : ""}</div></div>${name ? `<h3>${esc(name)}</h3>${isBankrPad(p) ? `<span class="tag bankr">Owned by bankr.bot</span>` : ""}` : `<h3 class="unnamed">No name published</h3>`}</div></div></div>
       ${p.meta?.website || Object.keys(p.meta?.social || {}).length ? `<div class="links">${p.meta?.website ? `${siteLink(p)}` : ""}${socials(p, true)}</div>` : `<div class="links"><span class="tag">No website</span></div>`}
       <dl>
         <div><dt><abbr title="Trading fee on every buy and sell once the launch fee has worn off">Steady fee</abbr></dt><dd>${pct(k.steady?.[2])}</dd></div>
         <div><dt><abbr title="Lowest and highest steady fee this pad allows">Fee range</abbr></dt><dd>${!k.steady ? "–" : k.steady[0] === k.steady[1] ? "fixed " + pct(k.steady[0]) : pct(k.steady[0]) + "–" + pct(k.steady[1])}</dd></div>
         <div><dt><abbr title="Higher fee at launch against snipers, falling to the steady fee over this many seconds">Start fee</abbr></dt><dd>${pct(k.start?.[2])} <small class="sub">→ ${k.decay?.[2] ?? "–"}s</small></dd></div>
-        <div><dt><abbr title="${p.startSeen ? `Median start of ${p.startSeen.n} launches here, from their on-chain start price at today's quote price. Pad setting: default ${usd(k.mcap?.[2])}, allowed ${k.mcap ? usd(k.mcap[0]) + "–" + usd(k.mcap[1]) : "–"}` : "No launches with a known start price yet: this is the pad's default setting"}">Start mcap</abbr></dt><dd>${p.startSeen ? "≈" + usd(p.startSeen.median) : usd(k.mcap?.[2]) + " <span class=\"note\">default</span>"}</dd></div>
+        <div><dt><abbr title="${p.startSeen ? `Median start of ${p.startSeen.n} launches here, from their on-chain start price at today's quote price. Pad setting: default ${usd(k.mcap?.[2])}, allowed ${k.mcap ? usd(k.mcap[0]) + "–" + usd(k.mcap[1]) : "–"}` : "No launches with a known start price yet: this is the pad's default setting"}">${p.startSeen ? "Start mcap" : "Default mcap"}</abbr></dt><dd>${p.startSeen ? "≈" + usd(p.startSeen.median) : usd(k.mcap?.[2])}</dd></div>
         <div><dt><abbr title="Largest share of supply a creator can lock for themselves">Max vest</abbr></dt><dd>${bps(k.vest?.[1])}</dd></div>
         <div><dt>Tokens</dt><dd>${nf.format(n(p))}</dd></div>
       </dl>
       ${splitBar(p)}
       <div class="tags">${tags}</div>
-      <div class="pnote"><span class="pnote-l">Note</span>
-        <ul class="facts">
-          <li>${HINT[st]}</li>
-          <li>${LAST[p.chain + ":" + p.id] ? "Last launch " + esc(ago(LAST[p.chain + ":" + p.id])) : "No launches yet"}${regTime(p.chain, p.id) ? " · registered " + esc(ago(regTime(p.chain, p.id))) : ""}</li>
-          ${!name && p.id !== 0 ? "<li>The operator has not published a name, logo or website on-chain.</li>" : ""}
-        </ul>
+      <div class="pnote">
+        <p>${LAST[p.chain + ":" + p.id] ? "Last launch " + esc(ago(LAST[p.chain + ":" + p.id])) : "No launches yet"}${regTime(p.chain, p.id) ? " · registered " + esc(ago(regTime(p.chain, p.id))) : ""}</p>
         ${p.id === 0 ? `<p class="note-pad">Owned by bankr.bot. Used for launches made through Bankr itself, not an SDK launchpad.</p>` : ""}
         ${knownNote(p, "note-pad")}
       </div>
       <div class="pf"><span>Operator <a class="addr" href="${esc(c.explorer)}/address/${esc(p.operator)}">${esc(short(p.operator))}</a></span><button class="btn" data-k="${esc(p.chain)}:${p.id}" aria-label="Details, history and tokens of this pad">Details →</button></div>
     </article>`;
   };
-  setHTML($("padList"), sdk.map(card).join("") || `<p class="empty">No pads match these filters.</p>`);
+  const LIMIT = 12;
+  $("padsMore").hidden = sdk.length <= LIMIT; $("padsMore").textContent = padsAll ? "Show fewer" : `Show all ${sdk.length} launchpads`;
+  $("padReset").hidden = !(filter !== "all" || q || quote || ["fVerified", "fDevbuy", "fSite", "fVanity"].some((i) => $(i).checked));
+  setHTML($("padList"), sdk.slice(0, padsAll ? sdk.length : LIMIT).map(card).join("") || `<p class="empty">No pads match these filters.</p>`);
   $("officialPads").hidden = !official.length;
   setHTML($("padListBankr"), official.map(card).join(""));
   fitNames();
@@ -776,7 +798,7 @@ function tokRow(t, showPad = true) {
   const dex = c.dex ? `<a href="https://dexscreener.com/${esc(c.dex)}/${esc(t.token)}">Chart</a> · ` : "";
   const isNew = !t.onchain && t.time && Date.now() / 1000 - t.time < 7200;
   const flags = (t.hidden ? ` <span class="tag warn">hidden by Bankr</span>` : "") + (isNew ? ` <span class="tag new">new</span>` : "");
-  return `<tr><td><button class="toklink" data-t="${esc(t.chain)}:${esc(t.token)}" title="Token details"><span class="tn">${ico(t)}<span>${symTag(t)}${flags}<br>${nameTag(t)}</span></span></button></td>${showPad ? `<td><button class="padlink" data-k="${esc(t.chain)}:${t.pad}">${clogo(t.chain, "s")}<span>${padLabel(p)}</span></button></td>` : ""}<td class="n">${t.mc == null ? '<span title="No market data yet: usually no trades since launch">–</span>' : usd(t.mc)}</td><td class="n">${t.vol == null ? '<span title="No trades in the last 24 hours">–</span>' : usd(t.vol)}</td><td><code title="Launcher ${esc(t.launcher)}">${esc(short(t.token))}</code>${copyBtn(t.token)}</td><td>${esc(ago(t.time))}</td><td>${dex}<a href="${esc(c.explorer)}/token/${esc(t.token)}">Explorer</a></td></tr>`;
+  return `<tr><td><button class="toklink" data-t="${esc(t.chain)}:${esc(t.token)}" title="Token details"><span class="tn">${ico(t)}<span>${symTag(t)}${flags}<br>${nameTag(t)}</span></span></button></td>${showPad ? `<td><button class="padlink" data-k="${esc(t.chain)}:${t.pad}">${chain === "all" ? clogo(t.chain, "s") : ""}<span>${padLabel(p)}</span></button></td>` : ""}<td class="n">${t.mc == null ? '<span title="No market data yet: usually no trades since launch">–</span>' : usd(t.mc)}</td><td class="n">${t.vol == null ? '<span title="No trades in the last 24 hours">–</span>' : usd(t.vol)}</td><td><code title="Launcher ${esc(t.launcher)}">${esc(short(t.token))}</code>${copyBtn(t.token)}</td><td>${esc(ago(t.time))}</td><td>${dex}<a href="${esc(c.explorer)}/token/${esc(t.token)}">Explorer</a></td></tr>`;
 }
 const PAGE = 50;
 function tokFiltered() {
@@ -817,6 +839,7 @@ function openPad(key, push = true) {
   $("dlgTitle").textContent = realName(p) || `Pad #${p.id}`;
   $("dlgBody").innerHTML = `
     <div class="pt">${plogo(p)}<div class="links">${p.meta?.website ? `${siteLink(p)}` : '<span class="tag">No website</span> <span class="note">The operator published no website for this pad.</span>'}${socials(p)}</div></div>
+    <p class="note">${HINT[s]}</p>
     ${p.id === 0 ? `<p class="note">Owned by bankr.bot. Used for launches made through Bankr itself, not an SDK launchpad. Website and logo added by hand: this pad publishes no metadata on-chain.</p>` : ""}
     ${knownNote(p, "note")}
     ${p.meta?.description ? `<p>${esc(p.meta.description)}</p>` : ""}
@@ -965,7 +988,7 @@ async function refreshSnap() {
     j.chains = j.chains.filter((c) => c.count !== undefined);
     for (const c of j.chains) for (const p of c.pads) initPad(p, c);
     D = j; build();
-    for (const a of document.querySelectorAll("#chains a")) a.dataset.c === chain ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); syncSide();
+    syncChain();
     getJson("history.json").then(({ j }) => { H = j; render(); }).catch(() => {});
   } catch {}
 }
@@ -995,6 +1018,42 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && la
 $("liveBtn").addEventListener("click", () => { if (!lastLive || Date.now() - lastLive > 5000) live(true); });
 $("pauseBtn").addEventListener("click", (e) => { paused = !paused; e.target.setAttribute("aria-pressed", paused); e.target.textContent = paused ? "Resume auto-refresh" : "Pause auto-refresh"; if (!paused) live(true); });
 
+// ── pad picker ──
+function drawPick() {
+  if (!D) return;
+  const q = $("pickq").value.trim().toLowerCase().replace(/^pad\s*/, "");
+  setHTML($("pickChains"), [["all", "All", ""], ...D.chains.map((c) => [c.key, c.label, clogo(c.key, "s")])].map(([k, l, i]) => `<button data-pc="${esc(k)}" aria-pressed="${k === pickChain}">${i}${esc(l)}</button>`).join(""));
+  const n = (p) => COUNTS[p.chain + ":" + p.id] || 0;
+  const hit = (p) => !q || (/^#?\d+$/.test(q) ? p.id === +q.replace("#", "") : [padName(p), p.operator, p.meta?.website].join(" ").toLowerCase().includes(q));
+  const list = D.chains.filter((c) => pickChain === "all" || c.key === pickChain).flatMap((c) => c.pads).filter(hit).sort((a, b) => isBankrPad(a) - isBankrPad(b) || n(b) - n(a) || a.id - b.id);
+  setHTML($("pickList"), list.map((p) => { const st = status(p); return `<li><button data-pick="${esc(p.chain)}-pad-${p.id}">${plogo(p)}<span><b>${esc(padName(p))}</b><span class="note">${esc(C(p.chain).label)} · #${p.id} · ${nf.format(n(p))} token${n(p) === 1 ? "" : "s"}</span></span><span class="chip ${st}">${LABEL[st]}</span></button></li>`; }).join("")
+    || `<li class="empty">No pad matches${pickChain === "all" ? "." : ` on ${esc(C(pickChain).label)}. <button class="linkbtn" style="display:inline;width:auto" data-pc="all">Search all chains</button>`}</li>`);
+}
+let COUNTS = {};
+function openPick() {
+  if (!D) return;
+  // Counts for every chain, whichever one the page is showing.
+  COUNTS = {}; for (const c of D.chains) for (const t of TOK[c.key]?.values() || []) if (!t.hidden) { const k = c.key + ":" + t.pad; COUNTS[k] = (COUNTS[k] || 0) + 1; }
+  if ($("side").classList.contains("open")) sideOpen(false);
+  $("pickq").value = ""; pickChain = chain || "all"; drawPick(); $("pick").showModal(); $("pickList").scrollTop = 0; $("pickq").focus();
+}
+$("pickq").addEventListener("input", () => { drawPick(); $("pickList").scrollTop = 0; });
+$("pickClose").addEventListener("click", () => $("pick").close());
+$("pick").addEventListener("click", (e) => {
+  if (e.target === $("pick")) return $("pick").close();
+  const pc = e.target.closest("[data-pc]"); if (pc) { pickChain = pc.dataset.pc; drawPick(); $("pickList").scrollTop = 0; $("pickq").focus(); return; }
+  const b = e.target.closest("[data-pick]"); if (b) { $("pick").close(); location.hash = b.dataset.pick; } // the route opens the pad and switches to its chain
+});
+// Enter opens the first match; the arrow keys walk the list.
+$("pick").addEventListener("keydown", (e) => {
+  const bs = [...$("pickList").querySelectorAll("[data-pick]")], i = bs.indexOf(document.activeElement);
+  if (e.key === "Enter" && e.target === $("pickq")) { e.preventDefault(); bs[0]?.click(); }
+  else if (e.key === "ArrowDown" && (i >= 0 || e.target === $("pickq"))) { e.preventDefault(); bs[Math.min(i + 1, bs.length - 1)]?.focus(); }
+  else if (e.key === "ArrowUp" && i >= 0) { e.preventDefault(); (i ? bs[i - 1] : $("pickq")).focus(); }
+});
+for (const b of document.querySelectorAll("[data-pick-open]")) b.addEventListener("click", openPick);
+addEventListener("keydown", (e) => { if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !document.querySelector("dialog[open]") && !/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) { e.preventDefault(); openPick(); } });
+
 // ── events ──
 const fallbackIco = (t) => { const s = document.createElement("span"); s.className = "ico"; s.textContent = t.dataset.fb || "?"; t.replaceWith(s); };
 document.addEventListener("error", (e) => {
@@ -1010,6 +1069,12 @@ document.addEventListener("click", async (e) => {
   const b = e.target.closest("[data-k]"); if (b) { openPad(b.dataset.k); return; }
   const f = e.target.closest("#seg button");
   if (f) { filter = f.dataset.f; for (const x of document.querySelectorAll("#seg button")) x.setAttribute("aria-pressed", x === f); render(); }
+});
+$("padsMore").addEventListener("click", () => { padsAll = !padsAll; render(); if (!padsAll) $("pads").scrollIntoView(); });
+$("padReset").addEventListener("click", () => {
+  filter = "all"; for (const x of document.querySelectorAll("#seg button")) x.setAttribute("aria-pressed", x.dataset.f === "all");
+  $("padq").value = ""; $("padQuote").value = ""; for (const i of ["fVerified", "fDevbuy", "fSite", "fVanity"]) $(i).checked = false;
+  render();
 });
 $("barsMore").addEventListener("click", () => { barsAll = !barsAll; render(); });
 $("dlgClose").addEventListener("click", () => $("dlg").close());
