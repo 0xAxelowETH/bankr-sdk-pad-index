@@ -167,6 +167,10 @@ dt{font-size:12px;color:var(--mut)}dd{margin:0;font-size:14px;font-weight:600;fo
 .tag{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--mut);white-space:nowrap}
 .tag.warn{color:var(--warn);border-color:var(--acc)}
 .tag.good{color:var(--ok);border-color:var(--ok)}
+.tag.bankr{color:light-dark(#a33c00,#ffb27a);border-color:var(--acc);font-weight:600}
+.official{margin-top:18px;padding:12px 14px;border:1px solid var(--acc);border-radius:12px;background:light-dark(#fff6ef,#2a1d16)}
+.official h3{margin:0 0 2px;font-size:16px}.official .sub{margin:0 0 4px;font-size:13px}.official ol li:last-child{border-bottom:0}
+.padsec{margin:30px 0 4px;font-size:20px}.pad.isbankr{border-color:var(--acc)}
 .tag.new{color:light-dark(#0b4f7a,#9fdcff);border-color:var(--sky)}
 .split{display:grid;gap:6px}
 .splitbar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line);gap:2px}
@@ -305,6 +309,11 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:14px;color
       <h2 style="font-size:22px">Latest launches</h2>
       <p class="sub" id="latestSub">Live from the Bankr API.</p>
       <ol id="latest"></ol>
+      <div class="official" id="officialBox" hidden>
+        <h3>Official Bankr launches</h3>
+        <p class="sub">Launched through Bankr itself (pad #0), not through an SDK launchpad.</p>
+        <ol id="latestBankr"></ol>
+      </div>
     </div>
   </section>
 
@@ -341,6 +350,11 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:14px;color
       </dl>
     </details>
     <div class="pads" id="padList"></div>
+    <div id="officialPads" hidden>
+      <h3 class="padsec">Official Bankr pad</h3>
+      <p class="sub">Pad #0 is owned by bankr.bot. It is shown separately and is not counted as an SDK launchpad.</p>
+      <div class="pads" id="padListBankr"></div>
+    </div>
   </section>
 
   <section id="tokens">
@@ -372,6 +386,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:14px;color
     <h3>Coverage and checks per chain</h3>
     <div class="scroll"><table class="stack"><thead><tr><th>Chain</th><th class="n">Pads</th><th class="n">Tokens</th><th class="n">From Bankr API</th><th class="n">Verified on-chain</th><th class="n">Found only on-chain</th><th class="n">Hidden by Bankr</th><th>Log history</th></tr></thead><tbody id="verTable"></tbody></table></div>
     <p class="note">"Verified on-chain" means the factory's <code>launcherOf(token)</code> returns the launcher, so the token really was launched through the Bankr SDK factory. "Found only on-chain" means a <code>TokenLaunched</code> event the API does not list. New launches seen live are checked at the next snapshot.</p>
+    <p class="note">Pads counts SDK launchpads only. Pad #0 on each chain is Bankr's own and is listed separately as "Official Bankr"; its tokens are included in the token columns of this table.</p>
     <h3>Contracts</h3>
     <div class="scroll"><table class="stack"><thead><tr><th>Chain</th><th>Chain ID</th><th>Registry</th><th>Launch factory</th><th>Settings</th><th>RPC used</th></tr></thead><tbody id="srcTable"></tbody></table></div>
     <p class="note">Addresses match the Bankr docs page <a href="https://docs.bankr.bot/token-launching/launch-sdk/chains">Chains and addresses</a>. Chain and token logos belong to their owners and are shown only to identify each network.</p>
@@ -479,8 +494,17 @@ function splitBar(p, full) {
 const HINT = { open: "Anyone can launch a token here right now.", paused: "The operator has stopped new launches for now.", signed: "Launches need the operator's approval, usually through their own app or website." };
 // A pad whose metadata is an app page on bankr.bot carries Bankr's page title; name it after the app.
 const appName = (p) => { const m = /bankr\.bot\/u\/[^/]+\/apps\/([^/?#]+)/i.exec(p.meta?.website || p.uri || ""); return m ? m[1].split(/[-_]/).map((w) => w.toUpperCase() === "OK" ? "OK" : w[0].toUpperCase() + w.slice(1)).join(" ") : null; };
-const realName = (p) => { if (p.id === 0) return "Bankr default pad"; const n = p.meta?.name; if (n && /^bankr$/i.test(n.trim())) return appName(p); return n || null; };
+// Pad #0 is Bankr's own pad, not an SDK launchpad: always shown apart and left out of the launchpad counts.
+const isBankrPad = (p) => Number(p.id) === 0;
+// It publishes no metadata on-chain, so its website and logo are set here.
+const initPad = (p, c) => {
+  p.chain = c.key; p.snap = { paused: p.paused, signer: p.signer };
+  if (isBankrPad(p)) { p.meta = { ...(p.meta || {}), website: p.meta?.website || "https://bankr.bot" }; p.logo ||= "img/bankr.png"; }
+};
+const sdkPads = (c) => c.pads.filter((p) => !isBankrPad(p));
+const realName = (p) => { if (isBankrPad(p)) return "Official Bankr"; const n = p.meta?.name; if (n && /^bankr$/i.test(n.trim())) return appName(p); return n || null; };
 const padName = (p) => realName(p) || "Pad #" + p.id;
+const padLabel = (p) => isBankrPad(p) ? `<b class="tag bankr">Official Bankr</b>` : `#${p.id}${realName(p) ? " " + esc(realName(p)) : ""}`;
 const isBankrAppLogo = (p) => !!appName(p) && /^bankr$/i.test((p.meta?.name || "").trim());
 const clogo = (key, cls = "") => CHAIN_LOGO[key] ? `<img class="clogo ${cls}" alt="" src="${CHAIN_LOGO[key]}">` : "";
 const qtag = (label) => `<span class="tag">${QUOTE_LOGO[label] ? `<img class="qlogo" alt="" src="${QUOTE_LOGO[label]}">` : ""}${esc(label)}</span>`;
@@ -525,7 +549,7 @@ const regTime = (key, id) => (H.events?.[key] || []).find((e) => e.pad === id &&
 getJson("pads.json").then(async ({ j, base }) => {
   D = j; BASE = base;
   D.chains = D.chains.filter((c) => c.count !== undefined);
-  for (const c of D.chains) for (const p of c.pads) { p.chain = c.key; p.snap = { paused: p.paused, signer: p.signer }; }
+  for (const c of D.chains) for (const p of c.pads) initPad(p, c);
   getJson("history.json").then(({ j }) => { H = j; if (D) render(); }).catch(() => {});
   build();
   route();
@@ -537,7 +561,7 @@ getJson("pads.json").then(async ({ j, base }) => {
 function build() {
   $("snap").textContent = "Snapshot " + new Date(D.generated).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
   $("snapTime").textContent = new Date(D.generated).toLocaleString("en-US");
-  $("chains").innerHTML = `<a href="#all" data-c="all">All chains <small>${D.chains.reduce((s, c) => s + c.pads.length, 0)}</small></a>` + D.chains.map((c) => `<a href="#${esc(c.key)}" data-c="${esc(c.key)}">${clogo(c.key)}${esc(c.label)} <small>${c.pads.length}</small></a>`).join("");
+  $("chains").innerHTML = `<a href="#all" data-c="all">All chains <small>${D.chains.reduce((s, c) => s + sdkPads(c).length, 0)}</small></a>` + D.chains.map((c) => `<a href="#${esc(c.key)}" data-c="${esc(c.key)}">${clogo(c.key)}${esc(c.label)} <small>${sdkPads(c).length}</small></a>`).join("");
   $("srcTable").innerHTML = D.chains.map((c) => `<tr><td><span class="tn">${clogo(c.key, "s")}${esc(c.label)}</span></td><td>${c.id}</td><td><a class="addr" href="${esc(c.explorer)}/address/${esc(D.registry)}">${esc(short(D.registry))}</a></td><td><a class="addr" href="${esc(c.explorer)}/address/${esc(c.factory)}">${esc(short(c.factory))}</a></td><td>${c.settings ? `<a class="addr" href="${esc(c.explorer)}/address/${esc(c.settings)}">${esc(short(c.settings))}</a>` : "–"}</td><td><code>${esc(host(c.rpc))}</code></td></tr>`).join("");
   labelCells(document);
   const b = C("base");
@@ -554,18 +578,18 @@ function build() {
 }
 
 function figs() {
-  const pads = D.chains.flatMap((c) => c.pads);
-  const toks = D.chains.flatMap((c) => [...(TOK[c.key]?.values() || [])]).filter((t) => !t.hidden);
+  const pads = D.chains.flatMap(sdkPads);
+  const toks = D.chains.flatMap((c) => [...(TOK[c.key]?.values() || [])]).filter((t) => !t.hidden && t.pad !== 0);
   const open = pads.filter((p) => status(p) === "open").length;
   const nPaused = pads.filter((p) => p.paused).length;
-  const live = D.chains.filter((c) => c.pads.length).length;
+  const live = D.chains.filter((c) => sdkPads(c).length).length;
   $("headline").textContent = `${open} of ${pads.length} Bankr SDK launchpads are open to launch right now, across ${live} chains`;
   const day = Date.now() / 1000 - 86400;
   setHTML($("figs"), [
     [pads.length, "launchpads"], [open, "open now"], [nPaused, "paused", nPaused > 0], [pads.filter((p) => status(p) === "signed").length, "need operator signer"],
     [nf.format(toks.length), "tokens launched"], [nf.format(toks.filter((t) => t.time > day).length), "launched in 24 h"], [live, "chains with pads"],
   ].map(([v, l, hot]) => `<div class="fig${hot ? " hot" : ""}"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join(""));
-  setHTML($("verTable"), D.chains.map((c) => { const v = c.verify || {}; const n = TOK[c.key]?.size ?? c.tokens ?? 0; return `<tr><td><span class="tn">${clogo(c.key, "s")}${esc(c.label)}</span></td><td class="n">${c.pads.length}</td><td class="n">${nf.format(n)}</td><td class="n">${v.api == null ? "–" : nf.format(v.api)}</td><td class="n ${v.notOnchain ? "bad" : "ok"}">${v.onchain == null ? "–" : nf.format(v.onchain)}${v.notOnchain ? ` (${v.notOnchain} not)` : ""}</td><td class="n">${nf.format(v.chainOnly || 0)}</td><td class="n">${nf.format(v.hidden || 0)}</td><td>${c.logsComplete ? '<span class="ok">complete</span>' : c.logBlock ? `scanned to block ${nf.format(c.logBlock)}` : "not yet"}</td></tr>`; }).join(""));
+  setHTML($("verTable"), D.chains.map((c) => { const v = c.verify || {}; const n = TOK[c.key]?.size ?? c.tokens ?? 0; return `<tr><td><span class="tn">${clogo(c.key, "s")}${esc(c.label)}</span></td><td class="n">${sdkPads(c).length}</td><td class="n">${nf.format(n)}</td><td class="n">${v.api == null ? "–" : nf.format(v.api)}</td><td class="n ${v.notOnchain ? "bad" : "ok"}">${v.onchain == null ? "–" : nf.format(v.onchain)}${v.notOnchain ? ` (${v.notOnchain} not)` : ""}</td><td class="n">${nf.format(v.chainOnly || 0)}</td><td class="n">${nf.format(v.hidden || 0)}</td><td>${c.logsComplete ? '<span class="ok">complete</span>' : c.logBlock ? `scanned to block ${nf.format(c.logBlock)}` : "not yet"}</td></tr>`; }).join(""));
 }
 
 // Routes: #all, #base, #base-pad-23 (opens that pad), or an in-page anchor.
@@ -587,7 +611,7 @@ function afterChain() {
   for (const a of document.querySelectorAll("#chains a")) a.dataset.c === chain ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); syncSide();
   tokPage = 0; barsAll = false;
   const pads = (chain === "all" ? D.chains : [C(chain)]).flatMap((c) => c.pads);
-  $("tokPad").innerHTML = `<option value="">All launchpads</option>` + pads.map((p) => `<option value="${esc(p.chain)}:${p.id}">${chain === "all" ? esc(C(p.chain).label) + " · " : ""}#${p.id} ${esc(realName(p) || "")}</option>`).join("");
+  $("tokPad").innerHTML = `<option value="">All launchpads</option>` + pads.map((p) => `<option value="${esc(p.chain)}:${p.id}">${chain === "all" ? esc(C(p.chain).label) + " · " : ""}${isBankrPad(p) ? "Official Bankr (pad #0)" : `#${p.id} ${esc(realName(p) || "")}`}</option>`).join("");
   render();
   if (lastLive && keysIn().some((k) => !fullDone[k])) live(true);
 }
@@ -627,7 +651,7 @@ function render() {
   const visible = tokensIn().filter((t) => !t.hidden);
   const count = {}; LAST = {}; for (const t of visible) { const k = t.chain + ":" + t.pad; count[k] = (count[k] || 0) + 1; if ((t.time || 0) > (LAST[k] || 0)) LAST[k] = t.time; }
   const n = (p) => count[p.chain + ":" + p.id] || 0;
-  const rows = pads.map((p) => ({ p, n: n(p) })).sort((a, b) => b.n - a.n || a.p.id - b.p.id);
+  const rows = pads.filter((p) => !isBankrPad(p)).map((p) => ({ p, n: n(p) })).sort((a, b) => b.n - a.n || a.p.id - b.p.id);
   const max = Math.max(1, ...rows.map((r) => r.n));
   const LIMIT = 10;
   $("barsTitle").textContent = `Launches per pad on ${label}`;
@@ -635,10 +659,15 @@ function render() {
   setHTML($("bars"), rows.slice(0, barsAll ? rows.length : LIMIT).map(({ p, n }) => `<button class="bar ${status(p)}" data-k="${esc(p.chain)}:${p.id}" title="${esc(padName(p))}"><span>${chain === "all" ? clogo(p.chain, "s") : ""}#${p.id}${realName(p) ? " " + esc(realName(p)) : ""}</span><i style="width:${Math.max(1.5, (n / max) * 100)}%"></i><em>${nf.format(n)}</em></button>`).join(""));
   $("barsMore").hidden = rows.length <= LIMIT;
   $("barsMore").textContent = barsAll ? "Show top 10" : `Show all ${rows.length} pads`;
-  const newest = [...visible].sort((a, b) => (b.time || 0) - (a.time || 0)).slice(0, 8);
-  $("latestSub").textContent = `${nf.format(visible.length)} tokens on ${label}. Live from the Bankr API.`;
-  setHTML($("latest"), newest.map((t) => { const p = padOf(t.chain, t.pad) || { id: t.pad, chain: t.chain }; return `<li class="${t.fresh ? "new" : ""}">${ico(t)}<span><button class="toklink" data-t="${esc(t.chain)}:${esc(t.token)}">${symTag(t)} ${nameTag(t, 28)}</button><br><button class="padlink note" data-k="${esc(t.chain)}:${t.pad}">${clogo(t.chain, "s")}<span>#${t.pad}${realName(p) ? " " + esc(realName(p)) : ""}</span></button></span><span class="note">${esc(ago(t.time))}</span></li>`; }).join("") || `<li class="note">No launches yet.</li>`);
-  for (const t of newest) t.fresh = false;
+  const byNew = [...visible].sort((a, b) => (b.time || 0) - (a.time || 0));
+  const sdk = byNew.filter((t) => t.pad !== 0), official = byNew.filter((t) => t.pad === 0);
+  const newest = sdk.slice(0, 8), newestBankr = official.slice(0, 3);
+  $("latestSub").textContent = `${nf.format(sdk.length)} tokens from SDK launchpads on ${label}. Live from the Bankr API.`;
+  const item = (t) => { const p = padOf(t.chain, t.pad) || { id: t.pad, chain: t.chain }; return `<li class="${t.fresh ? "new" : ""}">${ico(t)}<span><button class="toklink" data-t="${esc(t.chain)}:${esc(t.token)}">${symTag(t)} ${nameTag(t, 28)}</button><br><button class="padlink note" data-k="${esc(t.chain)}:${t.pad}">${clogo(t.chain, "s")}<span>${padLabel(p)}</span></button></span><span class="note">${esc(ago(t.time))}</span></li>`; };
+  setHTML($("latest"), newest.map(item).join("") || `<li class="note">No launches yet.</li>`);
+  $("officialBox").hidden = !newestBankr.length;
+  setHTML($("latestBankr"), newestBankr.map(item).join(""));
+  for (const t of [...newest, ...newestBankr]) t.fresh = false;
   renderPads(pads, n);
   renderToks();
 }
@@ -671,12 +700,12 @@ function knownNote(p, cls) {
   const what = k.note ? esc(k.note) : k.level === "seen" ? `Some launches here came from ${k.seen.map(esc).join(", ")}, which may not be the pad's owner.` : k.level === "likely" ? "Name added by hand from a strong clue, not proven." : "Name and website added by hand, because the pad's on-chain metadata does not name it.";
   return `<p class="${cls}">${lab} ${what} <span title="${esc(k.source)}">Source: ${esc(k.source)}.</span></p>`;
 }
-const logoSrc = (p) => !p.logo || isBankrAppLogo(p) ? "" : /^https:\/\//.test(p.logo) ? p.logo : (BASE === REMOTE ? LOGO_CDN : LOCAL) + p.logo;
+const logoSrc = (p) => !p.logo || isBankrAppLogo(p) ? "" : /^(https:\/\/|img\/)/.test(p.logo) ? p.logo : (BASE === REMOTE ? LOGO_CDN : LOCAL) + p.logo;
 // The pad's official logo, faint, as the card's background.
 const padBg = (p) => logoSrc(p) ? `<img class="padbg" alt="" aria-hidden="true" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${esc(logoSrc(p))}">` : "";
 function plogo(p) {
   const badge = clogo(p.chain);
-  if (p.logo && !isBankrAppLogo(p)) { const remote = /^https:\/\//.test(p.logo); return `<span class="lw"><img class="plogo" alt="" decoding="async" referrerpolicy="no-referrer" src="${esc(remote ? p.logo : (BASE === REMOTE ? LOGO_CDN : LOCAL) + p.logo)}" data-local="${remote ? "" : esc(LOCAL + p.logo)}">${badge}</span>`; }
+  if (p.logo && !isBankrAppLogo(p)) { const remote = /^(https:\/\/|img\/)/.test(p.logo); return `<span class="lw"><img class="plogo" alt="" decoding="async" referrerpolicy="no-referrer" src="${esc(remote ? p.logo : (BASE === REMOTE ? LOGO_CDN : LOCAL) + p.logo)}" data-local="${remote ? "" : esc(LOCAL + p.logo)}">${badge}</span>`; }
   const t = realName(p) ? (realName(p).match(/[A-Za-z0-9]/) || ["#"])[0].toUpperCase() : "#" + p.id;
   return `<span class="lw"><span class="plogo" style="background:hsl(${hue(p.chain + p.id)} 45% 45%)">${esc(t)}</span>${badge}</span>`;
 }
@@ -691,8 +720,9 @@ function renderPads(pads, n) {
     (!q || [padName(p), p.operator, p.uri, "#" + p.id, p.meta?.website].join(" ").toLowerCase().includes(q)));
   const s = $("padSort").value;
   list = list.sort(s === "fee" ? (a, b) => (a.knobs?.steady?.[2] ?? 1e9) - (b.knobs?.steady?.[2] ?? 1e9) : s === "newest" ? (a, b) => regTime(b.chain, b.id) - regTime(a.chain, a.id) || b.id - a.id : s === "id" ? (a, b) => a.chain.localeCompare(b.chain) || a.id - b.id : (a, b) => n(b) - n(a) || a.id - b.id);
-  $("padsTitle").textContent = `Launchpads (${list.length})`;
-  setHTML($("padList"), list.map((p) => {
+  const sdk = list.filter((p) => !isBankrPad(p)), official = list.filter(isBankrPad);
+  $("padsTitle").textContent = `Launchpads (${sdk.length})`;
+  const card = (p) => {
     const st = status(p), k = p.knobs || {}, c = C(p.chain), name = realName(p);
     const tags = [
       p.weth ? qtag(c.quoteLabel) : "", p.usdc ? qtag("USDC") : "",
@@ -701,8 +731,8 @@ function renderPads(pads, n) {
       p.verified ? `<span class="tag good">verified by Bankr</span>` : "",
     ].join("");
     const changed = p.paused !== p.snap.paused || p.signer !== p.snap.signer;
-    return `<article class="pad ${st}">${padBg(p)}
-      <div class="ph"><div class="pt">${plogo(p)}<div><div class="nol"><span class="no" title="${esc(c.label)} · Pad #${p.id}">${esc(c.label.replace(/ Chain$/, ""))} · Pad #${p.id}</span><div class="chips"><span class="chip ${st}" title="${esc(LABEL[st])}">${st === "signed" ? "Signed" : LABEL[st]}</span>${changed ? `<span class="chip paused" title="Changed live since the snapshot">live</span>` : ""}</div></div>${name ? `<h3>${esc(name)}</h3>` : `<h3 class="unnamed">No name published</h3>`}</div></div></div>
+    return `<article class="pad ${st}${isBankrPad(p) ? " isbankr" : ""}">${padBg(p)}
+      <div class="ph"><div class="pt">${plogo(p)}<div><div class="nol"><span class="no" title="${esc(c.label)} · Pad #${p.id}">${esc(c.label.replace(/ Chain$/, ""))} · Pad #${p.id}</span><div class="chips"><span class="chip ${st}" title="${esc(LABEL[st])}">${st === "signed" ? "Signed" : LABEL[st]}</span>${changed ? `<span class="chip paused" title="Changed live since the snapshot">live</span>` : ""}</div></div>${name ? `<h3>${esc(name)}</h3>${isBankrPad(p) ? `<span class="tag bankr">Owned by bankr.bot</span>` : ""}` : `<h3 class="unnamed">No name published</h3>`}</div></div></div>
       ${p.meta?.website || Object.keys(p.meta?.social || {}).length ? `<div class="links">${p.meta?.website ? `${siteLink(p)}` : ""}${socials(p, true)}</div>` : `<div class="links"><span class="tag">No website</span></div>`}
       <dl>
         <div><dt><abbr title="Trading fee on every buy and sell once the launch fee has worn off">Steady fee</abbr></dt><dd>${pct(k.steady?.[2])}</dd></div>
@@ -720,12 +750,15 @@ function renderPads(pads, n) {
           <li>${LAST[p.chain + ":" + p.id] ? "Last launch " + esc(ago(LAST[p.chain + ":" + p.id])) : "No launches yet"}${regTime(p.chain, p.id) ? " · registered " + esc(ago(regTime(p.chain, p.id))) : ""}</li>
           ${!name && p.id !== 0 ? "<li>The operator has not published a name, logo or website on-chain.</li>" : ""}
         </ul>
-        ${p.id === 0 ? `<p class="note-pad">Bankr's own pad (id 0), used for launches made through Bankr itself.</p>` : ""}
+        ${p.id === 0 ? `<p class="note-pad">Owned by bankr.bot. Used for launches made through Bankr itself, not an SDK launchpad.</p>` : ""}
         ${knownNote(p, "note-pad")}
       </div>
       <div class="pf"><span>Operator <a class="addr" href="${esc(c.explorer)}/address/${esc(p.operator)}">${esc(short(p.operator))}</a></span><button class="btn" data-k="${esc(p.chain)}:${p.id}" aria-label="Details, history and tokens of this pad">Details →</button></div>
     </article>`;
-  }).join("") || `<p class="empty">No pads match these filters.</p>`);
+  };
+  setHTML($("padList"), sdk.map(card).join("") || `<p class="empty">No pads match these filters.</p>`);
+  $("officialPads").hidden = !official.length;
+  setHTML($("padListBankr"), official.map(card).join(""));
   fitNames();
 }
 // A pad name stays on one line: a long one gets a smaller font (down to 12 px) instead of wrapping.
@@ -743,7 +776,7 @@ function tokRow(t, showPad = true) {
   const dex = c.dex ? `<a href="https://dexscreener.com/${esc(c.dex)}/${esc(t.token)}">Chart</a> · ` : "";
   const isNew = !t.onchain && t.time && Date.now() / 1000 - t.time < 7200;
   const flags = (t.hidden ? ` <span class="tag warn">hidden by Bankr</span>` : "") + (isNew ? ` <span class="tag new">new</span>` : "");
-  return `<tr><td><button class="toklink" data-t="${esc(t.chain)}:${esc(t.token)}" title="Token details"><span class="tn">${ico(t)}<span>${symTag(t)}${flags}<br>${nameTag(t)}</span></span></button></td>${showPad ? `<td><button class="padlink" data-k="${esc(t.chain)}:${t.pad}">${clogo(t.chain, "s")}<span>#${t.pad}${realName(p) ? " " + esc(realName(p)) : ""}</span></button></td>` : ""}<td class="n">${t.mc == null ? '<span title="No market data yet: usually no trades since launch">–</span>' : usd(t.mc)}</td><td class="n">${t.vol == null ? '<span title="No trades in the last 24 hours">–</span>' : usd(t.vol)}</td><td><code title="Launcher ${esc(t.launcher)}">${esc(short(t.token))}</code>${copyBtn(t.token)}</td><td>${esc(ago(t.time))}</td><td>${dex}<a href="${esc(c.explorer)}/token/${esc(t.token)}">Explorer</a></td></tr>`;
+  return `<tr><td><button class="toklink" data-t="${esc(t.chain)}:${esc(t.token)}" title="Token details"><span class="tn">${ico(t)}<span>${symTag(t)}${flags}<br>${nameTag(t)}</span></span></button></td>${showPad ? `<td><button class="padlink" data-k="${esc(t.chain)}:${t.pad}">${clogo(t.chain, "s")}<span>${padLabel(p)}</span></button></td>` : ""}<td class="n">${t.mc == null ? '<span title="No market data yet: usually no trades since launch">–</span>' : usd(t.mc)}</td><td class="n">${t.vol == null ? '<span title="No trades in the last 24 hours">–</span>' : usd(t.vol)}</td><td><code title="Launcher ${esc(t.launcher)}">${esc(short(t.token))}</code>${copyBtn(t.token)}</td><td>${esc(ago(t.time))}</td><td>${dex}<a href="${esc(c.explorer)}/token/${esc(t.token)}">Explorer</a></td></tr>`;
 }
 const PAGE = 50;
 function tokFiltered() {
@@ -784,7 +817,7 @@ function openPad(key, push = true) {
   $("dlgTitle").textContent = realName(p) || `Pad #${p.id}`;
   $("dlgBody").innerHTML = `
     <div class="pt">${plogo(p)}<div class="links">${p.meta?.website ? `${siteLink(p)}` : '<span class="tag">No website</span> <span class="note">The operator published no website for this pad.</span>'}${socials(p)}</div></div>
-    ${p.id === 0 ? `<p class="note">Bankr's own pad (id 0), used for launches made through Bankr itself.</p>` : ""}
+    ${p.id === 0 ? `<p class="note">Owned by bankr.bot. Used for launches made through Bankr itself, not an SDK launchpad. Website and logo added by hand: this pad publishes no metadata on-chain.</p>` : ""}
     ${knownNote(p, "note")}
     ${p.meta?.description ? `<p>${esc(p.meta.description)}</p>` : ""}
     <dl>
@@ -859,7 +892,7 @@ async function openToken(key, push = true) {
     $("dlgBody").innerHTML = `
       <div class="tokhead">${ico(t)}<div class="links">
         ${tokenLinks(t, p)}
-        <button class="soc padlink" data-k="${esc(ck)}:${t.pad}">${clogo(ck, "s")}<span>Pad #${t.pad}${realName(p) ? " " + esc(realName(p)) : ""}</span></button>
+        <button class="soc padlink" data-k="${esc(ck)}:${t.pad}">${clogo(ck, "s")}<span>${isBankrPad(p) ? padLabel(p) : "Pad " + padLabel(p)}</span></button>
       </div></div>
       ${t.hidden ? `<p class="note"><span class="tag warn">hidden by Bankr</span> Bankr's moderation hides this token from its own lists${L.hiddenReason ? ": " + esc(L.hiddenReason) : ""}. It is shown here for completeness.</p>` : ""}
       <dl>
@@ -930,7 +963,7 @@ async function refreshSnap() {
     const { j } = await getJson("pads.json");
     if (!j?.chains || j.generated === D.generated) return;
     j.chains = j.chains.filter((c) => c.count !== undefined);
-    for (const c of j.chains) for (const p of c.pads) { p.chain = c.key; p.snap = { paused: p.paused, signer: p.signer }; }
+    for (const c of j.chains) for (const p of c.pads) initPad(p, c);
     D = j; build();
     for (const a of document.querySelectorAll("#chains a")) a.dataset.c === chain ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); syncSide();
     getJson("history.json").then(({ j }) => { H = j; render(); }).catch(() => {});

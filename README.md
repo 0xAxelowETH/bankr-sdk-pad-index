@@ -14,6 +14,8 @@ For each launchpad it shows:
 - its history: registration, pause and unpause, signer, metadata, verification and operator changes
 - every token launched through it, with market cap and 24h volume
 
+Pad #0 on each chain is Bankr's own pad (bankr.bot), not an SDK launchpad. It is shown separately as "Official Bankr" and is not counted as a launchpad.
+
 Every token has its own **detail view** (click it in any list, or open `#<chain>-token-<address>`). It shows:
 
 - live price, market cap and 24h volume, read from the Bankr API when opened
