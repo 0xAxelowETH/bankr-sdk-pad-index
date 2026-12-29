@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://bankr-sdk-pad-index.vercel.app/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Bankr SDK Pad Index: every launchpad built on the Bankr Launch SDK, with live status, fees, history and every token, on Base, Robinhood, Arbitrum, Arc, Ethereum and BNB Chain.">
+<meta property="og:image:alt" content="Bankr SDK Pad Index: every launchpad built on the Bankr Launch SDK, with live status, fees, history and every token, on Base, Robinhood, Arbitrum, Arc, Ethereum, BNB Chain and Ink.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Bankr SDK Pad Index">
 <meta name="twitter:description" content="Every launchpad built on the Bankr Launch SDK: live status, fees, history and every token, on every chain.">
@@ -123,6 +123,7 @@ nav.sidesec a:hover{background:var(--card);color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.side{transition:none}}
 .clogo{width:20px;height:20px;border-radius:50%;flex:none;object-fit:cover;vertical-align:middle;background:#fff}
 .clogo.s{width:16px;height:16px}
+.cinit{display:inline-grid;place-items:center;background:var(--sky);color:#0b1d33;font:700 11px/1 Inter,sans-serif}.clogo.s.cinit{font-size:9px}
 .qlogo{width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:4px}
 main.wrap{padding-block:24px 40px}
 .hero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
@@ -441,7 +442,7 @@ const LOCAL = "data/";
 const LOGO_CDN = "https://cdn.jsdelivr.net/gh/0xAxelowETH/bankr-sdk-pad-index@data/"; // serves logos with the right image type
 const API = "https://api.bankr.bot";
 const REG = "0x893Bfef8dD523e9cf28f91498eE305Cbeb37ac80";
-const CHAIN_LOGO = { base: "img/base.png", robinhood: "img/robinhood.png", arbitrum: "img/arbitrum.png", arc: "img/arc.png", ethereum: "img/ethereum.png", bsc: "img/bsc.png" };
+const CHAIN_LOGO = { base: "img/base.png", robinhood: "img/robinhood.png", arbitrum: "img/arbitrum.png", arc: "img/arc.png", ethereum: "img/ethereum.png", bsc: "img/bsc.png", ink: "img/ink.png" };
 const QUOTE_LOGO = { WETH: "img/ethereum.png", WBNB: "img/wbnb.png", USDC: "img/usdc.png" };
 const LIVE_RPC = {
   base: ["https://base-rpc.publicnode.com", "https://mainnet.base.org"],
@@ -450,6 +451,7 @@ const LIVE_RPC = {
   arc: ["https://rpc.blockdaemon.mainnet.arc.io", "https://rpc.mainnet.arc.io"],
   ethereum: ["https://ethereum-rpc.publicnode.com"],
   bsc: ["https://bsc-rpc.publicnode.com", "https://bsc-dataseed.bnbchain.org"],
+  ink: ["https://rpc-gel.inkonchain.com", "https://rpc-qnd.inkonchain.com"],
 };
 const EVERY = 30000;
 const SNAP_EVERY = 600000; // an open tab re-reads the snapshot every 10 minutes (HTTP caching makes an unchanged one cheap)
@@ -522,7 +524,8 @@ const realName = (p) => { if (isBankrPad(p)) return "Official Bankr"; const n = 
 const padName = (p) => realName(p) || "Pad #" + p.id;
 const padLabel = (p) => isBankrPad(p) ? `<b class="tag bankr">Official Bankr</b>` : `#${p.id}${realName(p) ? " " + esc(realName(p)) : ""}`;
 const isBankrAppLogo = (p) => !!appName(p) && /^bankr$/i.test((p.meta?.name || "").trim());
-const clogo = (key, cls = "") => CHAIN_LOGO[key] ? `<img class="clogo ${cls}" alt="" src="${CHAIN_LOGO[key]}">` : "";
+// A chain added from the SDK before it has a logo here gets its initial.
+const clogo = (key, cls = "") => CHAIN_LOGO[key] ? `<img class="clogo ${cls}" alt="" src="${CHAIN_LOGO[key]}">` : `<span class="clogo ${cls} cinit" aria-hidden="true">${esc((C(key)?.label || key)[0].toUpperCase())}</span>`;
 const qtag = (label) => `<span class="tag">${QUOTE_LOGO[label] ? `<img class="qlogo" alt="" src="${QUOTE_LOGO[label]}">` : ""}${esc(label)}</span>`;
 const hue = (s) => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
 // ipfs.io and dweb.link no longer serve files directly; Filebase first, Pinata as fallback.
@@ -877,7 +880,7 @@ function openPad(key, push = true) {
 function tokenStart(t) {
   const c = C(t.chain); if (t.tick == null || !t.supply || !t.quote) return null;
   const q = t.quote.toLowerCase(); const usdc = c.usdc && q === c.usdc.toLowerCase();
-  const dec = usdc ? (t.chain === "bsc" ? 18 : 6) : t.chain === "arc" ? 6 : 18;
+  const dec = c.dec ? (usdc ? c.dec.usdc : c.dec.weth) : usdc ? (t.chain === "bsc" ? 18 : 6) : t.chain === "arc" ? 6 : 18;
   const px = usdc ? 1 : c.weth && q === c.weth.toLowerCase() ? D.prices?.[c.native] : null; if (!px) return null;
   return t.supply * Math.pow(1.0001, t.tick) * Math.pow(10, 18 - dec) * px;
 }
@@ -888,8 +891,8 @@ const TOKEN_PAGE = {
   "stock.vvveity.com": (a) => `/t/${a}`,
 };
 // Chain names as bankr.bot and GeckoTerminal spell them (read from bankr.bot's own chain list).
-const BANKR_CHAIN = { base: "base", ethereum: "mainnet", arbitrum: "arbitrum", bsc: "bnb", robinhood: "robinhood", arc: "arc" };
-const GECKO = { base: "base", arbitrum: "arbitrum", bsc: "bsc", ethereum: "eth", robinhood: "robinhood", arc: "arc" };
+const BANKR_CHAIN = { base: "base", ethereum: "mainnet", arbitrum: "arbitrum", bsc: "bnb", robinhood: "robinhood", arc: "arc", ink: "ink" };
+const GECKO = { base: "base", arbitrum: "arbitrum", bsc: "bsc", ethereum: "eth", robinhood: "robinhood", arc: "arc", ink: "ink" };
 function tokenLinks(t, p) {
   const c = C(t.chain); const a = t.token; const out = [];
   const site = p.meta?.website && !/bankr\.bot/.test(p.meta.website) ? safeUrl(p.meta.website) : "";
@@ -1001,7 +1004,7 @@ async function live(force) {
   const keys = keysIn(); let ok = 0, added = 0; const bad = [];
   await Promise.all(D.chains.map(async (c) => {
     try {
-      await liveStatus(c);
+      if (LIVE_RPC[c.key]) await liveStatus(c); // a chain added from the SDK keeps its snapshot status until its RPCs are allowed here (vercel.json)
       if (keys.includes(c.key)) { await loadChain(c.key); added += await liveLaunches(c, !fullDone[c.key]); fullDone[c.key] = true; }
       ok++;
     } catch { bad.push(c.label); }

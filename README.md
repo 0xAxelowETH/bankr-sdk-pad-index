@@ -2,7 +2,7 @@
 
 **Independent index of Bankr Launch SDK launchpads.**
 
-A public, live index of every launchpad built on the [Bankr Launch SDK](https://docs.bankr.bot/token-launching/launch-sdk/overview), on all six chains the SDK supports (Base, Robinhood Chain, Arbitrum, Arc, Ethereum and BNB Chain), and of every token launched through them.
+A public, live index of every launchpad built on the [Bankr Launch SDK](https://docs.bankr.bot/token-launching/launch-sdk/overview), on all seven chains the SDK supports (Base, Robinhood Chain, Arbitrum, Arc, Ethereum, BNB Chain and Ink), and of every token launched through them.
 
 For each launchpad it shows:
 
@@ -82,8 +82,11 @@ From the Bankr docs page [Chains and addresses](https://docs.bankr.bot/token-lau
 | Arc | 5042 | same as Robinhood | same as Robinhood |
 | Ethereum | 1 | same as Robinhood | same as Robinhood |
 | BNB Chain | 56 | same as Robinhood | same as Robinhood |
+| Ink | 57073 | same as Robinhood | same as Robinhood |
 
-Arc has no RPC in the Bankr docs. The collector uses the endpoints of viem's `arc` chain, which the SDK uses: `rpc.mainnet.arc.io` and its mirrors.
+New chains are picked up on their own. Each run reads the chain list of the published [`@bankr/launch-sdk`](https://www.npmjs.com/package/@bankr/launch-sdk) package (its `CHAINS` and `BANKR_V4_LAUNCH_ADDRESSES`, read as text, never run). A chain the SDK lists with contract addresses that is not in the collector yet is indexed from its deploy block, with the public RPC and explorer of the viem chain the SDK names. The workflow then opens a GitHub issue for it, listing what is left to add by hand: a logo, RPCs allowed for live status in the browser, and the DexScreener and GeckoTerminal slugs. Until then the site shows the chain with its initial and its snapshot status. If the package cannot be read, the chains in the collector are used as they are.
+
+Arc has no RPC in the Bankr docs. The collector uses the endpoints of viem's `arc` chain, which the SDK uses: `rpc.mainnet.arc.io` and its mirrors. On Ink it uses the public `rpc-gel.inkonchain.com`, and `rpc-qnd.inkonchain.com` for logs (10,000 blocks per call).
 
 ### Verify it yourself
 

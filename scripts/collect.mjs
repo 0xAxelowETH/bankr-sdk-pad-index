@@ -14,6 +14,8 @@
             each one checked on-chain with factory.launcherOf(token)        (on-chain)
             plus factory TokenLaunched logs, to find launches the API lacks (on-chain logs)
    logos    pad metadataUriOf / token metadataUri(), resolved once         (on-chain + IPFS/HTTPS)
+   chains   the chain list of the published @bankr/launch-sdk package, so a chain the SDK adds is indexed
+            on the next run; its public RPC and explorer come from the viem chain the SDK names (npm, read as text)
  Each run is incremental: state.json keeps the last scanned block per chain, and resolved logos are reused.
 */
 import { writeFileSync, readFileSync, mkdirSync, readdirSync, unlinkSync } from "node:fs";
@@ -74,6 +76,13 @@ const CHAINS = {
     usdc: "0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d", start: 134621840,
     rpc: ["https://bsc-rpc.publicnode.com", "https://bsc-dataseed.bnbchain.org"],
     logs: ["https://bsc-rpc.publicnode.com", "https://bsc-dataseed.bnbchain.org"], span: 2000, maxChunks: 250, // public BNB RPCs are slow for logs: catch up over several runs
+  },
+  ink: {
+    label: "Ink", id: 57073, api: "ink", native: "ETH", quoteLabel: "WETH", explorer: "https://explorer.inkonchain.com", dex: "ink",
+    factory: "0x2F2FDedE5b61D9B624462FB9e138913fD2620427", weth: "0x4200000000000000000000000000000000000006",
+    usdc: "0x2D270e6886d130D724215A266106e6832161EAEd", start: 64842043, // block the registry was deployed on Ink
+    rpc: ["https://rpc-gel.inkonchain.com", "https://rpc-qnd.inkonchain.com"],
+    logs: ["https://rpc-qnd.inkonchain.com"], span: 10000, // rpc-gel allows only 1,000 blocks per eth_getLogs
   },
 };
 // Pads known (from failed launches) to reject a dev buy: NotAllowedByLaunchpad(1). The only hand-kept field.
@@ -339,6 +348,74 @@ async function tokenImage(uri, token) {
 const readJson = (f, d) => { try { return JSON.parse(readFileSync(join(OUT, f), "utf8")); } catch { return d; } };
 const state = readJson("state.json", { chains: {} });
 const prevPads = readJson("pads.json", null);
+
+// ── chains from the published SDK ──
+// The SDK's dist/chains/index.js (CHAINS) and dist/addresses.js (BANKR_V4_LAUNCH_ADDRESSES: a chain is live once it has
+// a record there) are read as text and never run. A chain listed there and not above is added with what the SDK and
+// viem say about it; a chain listed above keeps its own settings, and only a different factory is taken from the SDK.
+// If the package cannot be read or parsed, the chains above are used as they are.
+const SDK_PKG = "@bankr/launch-sdk";
+const litBlock = (src, start) => { // the object literal that opens at src[start] ("{"), up to its matching "}"
+  let d = 0; for (let i = start; i < src.length; i++) { if (src[i] === "{") d++; else if (src[i] === "}" && !--d) return src.slice(start, i + 1); }
+  return null;
+};
+const entries = (src, marker) => { // top-level "key: wrapper({ ... })" entries of the object after marker
+  const at = src.indexOf(marker); if (at < 0) return null;
+  const body = litBlock(src, src.indexOf("{", at + marker.length - 1)); if (!body) return null;
+  const outE = {}; const re = /\n {4}([a-z][a-z0-9]*): [A-Za-z.]+\(\{/g; let m;
+  while ((m = re.exec(body))) { const b = litBlock(body, m.index + m[0].length - 1); if (b) outE[m[1]] = b; }
+  return outE;
+};
+const field = (b, k) => { const m = new RegExp(`\\b${k}: ("([^"]*)"|[0-9_]+n?|[A-Za-z_]+)`).exec(b); return m ? (m[2] ?? m[1]) : null; };
+const getOk = async (u, ms) => { const r = await get(u, ms); if (!r.ok) throw new Error(`${u}: HTTP ${r.status}`); return r; };
+const int = (v) => (v == null ? null : Number(String(v).replace(/_/g, "").replace(/n$/, "")) || null);
+async function sdkChains() {
+  const meta = await (await getOk(`https://registry.npmjs.org/${SDK_PKG}/latest`, 15000)).json();
+  const cdn = `https://cdn.jsdelivr.net/npm/${SDK_PKG}@${meta.version}/dist/`;
+  const [cSrc, aSrc] = await Promise.all(["chains/index.js", "addresses.js"].map(async (p) => (await getOk(cdn + p, 20000)).text()));
+  const chains = entries(cSrc, "export const CHAINS = Object.freeze({"), addrs = entries(aSrc, "export const BANKR_V4_LAUNCH_ADDRESSES = Object.freeze({");
+  if (!chains || !addrs) throw new Error("layout changed");
+  const viemName = {}; for (const m of cSrc.matchAll(/\b([A-Za-z0-9]+) as (viem[A-Za-z0-9]+)\b/g)) viemName[m[2]] = m[1];
+  const list = [];
+  for (const [name, b] of Object.entries(chains)) {
+    const a = addrs[name]; if (!a) continue; // not live yet
+    const quotes = {}; const qb = /quotes: \{/.exec(b); const qs = qb ? litBlock(b, qb.index + qb[0].length - 1) : "";
+    for (const m of qs.matchAll(/\b([A-Za-z0-9.]+): \{\s*address: "(0x[0-9a-fA-F]{40})",\s*decimals: (\d+)/g)) quotes[m[1]] = { address: m[2], decimals: +m[3] };
+    list.push({ name, id: int(field(b, "chainId")), viem: viemName[field(b, "viemChain")] || null, gas: field(b, "gasToken"), quotes, def: field(b, "defaultQuote"),
+      logRange: int(field(b, "maxLogRange")), factory: field(a, "factory"), block: int(field(a, "blockNumber")) });
+  }
+  if (!list.length) throw new Error("no live chain found");
+  return { version: meta.version, list };
+}
+// A chain's public RPCs and explorer, from its viem definition (viem 2.x, the SDK's peer dependency).
+async function viemChain(name) {
+  const idx = await (await getOk("https://cdn.jsdelivr.net/npm/viem@2/_esm/chains/index.js", 20000)).text();
+  const file = new RegExp(`export \\{ ${name} \\} from '\\./definitions/([A-Za-z0-9/]+)\\.js'`).exec(idx)?.[1]; if (!file) return null;
+  const src = await (await getOk(`https://cdn.jsdelivr.net/npm/viem@2/_esm/chains/definitions/${file}.js`, 20000)).text();
+  const rpcB = /rpcUrls: \{\s*default: \{\s*http: \[([^\]]*)\]/.exec(src)?.[1] || "";
+  return { label: /\bname: '([^']+)'/.exec(src)?.[1] || null, rpc: [...rpcB.matchAll(/'(https:\/\/[^']+)'/g)].map((m) => m[1]),
+    explorer: /blockExplorers: \{\s*default: \{[^}]*?url: '(https:\/\/[^']+)'/.exec(src)?.[1] || null };
+}
+try {
+  const sdk = await sdkChains(); const byId = new Map(Object.entries(CHAINS).map(([k, c]) => [c.id, k]));
+  console.log(`${SDK_PKG} ${sdk.version}: ${sdk.list.map((c) => c.name).join(", ")}`);
+  for (const x of sdk.list) {
+    const q = x.quotes[x.def] || Object.values(x.quotes)[0]; const usdc = x.def !== "USDC" ? x.quotes.USDC : null;
+    const dec = { weth: q?.decimals ?? 18, usdc: usdc?.decimals ?? 6 };
+    const known = byId.get(x.id);
+    if (known) {
+      const c = CHAINS[known]; c.dec ||= dec;
+      if (x.factory && lc(x.factory) !== lc(c.factory)) { console.log(`${known}: the SDK names factory ${x.factory}, not ${c.factory}: using the SDK's`); c.factory = x.factory; }
+      continue;
+    }
+    const key = x.name.toLowerCase().replace(/[^a-z]/g, ""); if (!key || CHAINS[key] || !x.id || !x.factory || !q) { console.log(`${x.name}: not added (incomplete in the SDK)`); continue; }
+    const v = x.viem ? await viemChain(x.viem).catch(() => null) : null;
+    if (!v?.rpc.length) { console.log(`${x.name}: not added (no public RPC in viem's ${x.viem} chain)`); continue; }
+    CHAINS[key] = { label: v.label || x.name, id: x.id, api: x.name, native: x.gas || "ETH", quoteLabel: x.def, explorer: v.explorer, dex: null,
+      factory: x.factory, weth: q.address, usdc: usdc?.address, dec, start: x.block, rpc: v.rpc, logs: v.rpc, span: Math.min(x.logRange || 1000, 10000), auto: true };
+    console.log(`${key}: new chain from the SDK (${CHAINS[key].label}, id ${x.id}), indexed from block ${x.block}`);
+  }
+} catch (e) { console.log(`${SDK_PKG}: chain list not read (${e.message}); using the chains above`); }
 const prevHistory = readJson("history.json", { events: {} });
 const FIELDS = ["token", "launcher", "pad", "time", "name", "symbol", "hidden", "mc", "vol", "img", "onchain", "src", "quote", "tick", "supply"];
 const loadTokens = (key) => { const f = readJson(`tokens-${key}.json`, null); return f ? f.tokens.map((a) => Object.fromEntries(f.fields.map((k, i) => [k, a[i]]))) : []; };
@@ -386,14 +463,14 @@ function decodePayees(hexData) {
 const int24 = (w) => { let x = BigInt("0x" + w); if (x >= 2n ** 255n) x -= 2n ** 256n; return Number(x); };
 // Quote prices in USD (Coinbase public spot price), used only to show start market caps in dollars.
 const PRICES = {};
-for (const sym of ["ETH", "BNB"]) { try { PRICES[sym] = Number((await (await get(`https://api.coinbase.com/v2/prices/${sym}-USD/spot`, 10000)).json()).data.amount) || null; } catch {} }
+for (const sym of new Set(["ETH", "BNB", ...Object.values(CHAINS).map((c) => c.native)].filter((x) => x && x !== "USDC"))) { try { PRICES[sym] = Number((await (await get(`https://api.coinbase.com/v2/prices/${sym}-USD/spot`, 10000)).json()).data.amount) || null; } catch {} }
 PRICES.USDC = 1;
 
 // ── run ──
 const out = { generated: new Date().toISOString(), registry: REGISTRY, multicall: MULTICALL, api: API, prices: PRICES, chains: [] };
 const history = { generated: out.generated, events: prevHistory.events || {} };
 for (const [key, c] of Object.entries(CHAINS)) {
-  const ch = { key, label: c.label, id: c.id, native: c.native, quoteLabel: c.quoteLabel, weth: c.weth, usdc: c.usdc || null, explorer: c.explorer, dex: c.dex, factory: c.factory, rpc: c.rpc[0], logRpc: c.logs[0], api: c.api, pads: [] };
+  const ch = { key, label: c.label, id: c.id, native: c.native, quoteLabel: c.quoteLabel, weth: c.weth, usdc: c.usdc || null, explorer: c.explorer, dex: c.dex, factory: c.factory, rpc: c.rpc[0], logRpc: c.logs[0], api: c.api, dec: c.dec || null, auto: !!c.auto, pads: [] };
   const st = (state.chains[key] ||= {});
   const prevCh = prevPads?.chains.find((x) => x.key === key);
   try {
@@ -561,7 +638,7 @@ for (const [key, c] of Object.entries(CHAINS)) {
     const quoteUsd = (q) => c.usdc && lc(q) === lc(c.usdc) ? 1 : lc(q) === lc(c.weth) ? PRICES[c.native] ?? null : null; // other quotes (e.g. tokenized stocks): no price, skipped
     const startOf = (t) => {
       if (t.tick == null || !t.quote || !t.supply) return null;
-      const dec = c.usdc && lc(t.quote) === lc(c.usdc) ? (key === "bsc" ? 18 : 6) : key === "arc" ? 6 : 18; // BNB Chain USDC has 18 decimals; Arc's native USDC token 6
+      const dec = c.dec ? (c.usdc && lc(t.quote) === lc(c.usdc) ? c.dec.usdc : c.dec.weth) : c.usdc && lc(t.quote) === lc(c.usdc) ? (key === "bsc" ? 18 : 6) : key === "arc" ? 6 : 18; // BNB Chain USDC has 18 decimals; Arc's native USDC token 6
       const q = t.supply * Math.pow(1.0001, t.tick) * Math.pow(10, 18 - dec); const u = quoteUsd(t.quote); // the event's tick is always quote per token
       return u == null ? null : q * u;
     };

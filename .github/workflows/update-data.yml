@@ -14,6 +14,7 @@ on:
 
 permissions:
   contents: write
+  issues: write # an issue for each chain added from the SDK, to finish by hand (logo, live RPC)
 
 concurrency:
   group: update-data
@@ -47,3 +48,20 @@ jobs:
           git add -A
           git commit -q -m "Data snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data
+      - name: Open an issue for a chain added from the SDK
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node -e 'for (const c of require("./out/pads.json").chains) if (c.auto) console.log([c.key, c.label, c.id].join("\t"))' |
+          while IFS=$'\t' read -r key label id; do
+            title="New chain from the Bankr SDK: $label"
+            if [ -n "$(gh issue list --state all --search "\"$title\" in:title" --json number --jq '.[0].number')" ]; then continue; fi
+            gh issue create --title "$title" --body "$label (chain id $id) is in the chain list of @bankr/launch-sdk and is now indexed on its own, with the public RPC and explorer of its viem chain. Pads, history and tokens are collected every run.
+
+          To finish it by hand:
+          - add it to CHAINS in scripts/collect.mjs (key \`$key\`), with RPCs that serve wide log ranges and a DexScreener slug
+          - add public/img/$key.png and CHAIN_LOGO in public/index.html (it shows its initial until then)
+          - add its RPCs to LIVE_RPC in public/index.html and to connect-src in vercel.json, for live pad status (the snapshot status is shown until then)
+          - add it to GECKO and BANKR_CHAIN in public/index.html if those sites spell it differently"
+          done
